@@ -43,6 +43,7 @@ baseWeap.recoilAngDamp	 = 9   -- bigger number makes the response more damped, s
 
 baseWeap.anims = {} -- Table of keyframed weapon animations. Override this inside of a anim file in wpns/anims (see testanim.lua)
 
+baseWeap.modID = 0
 -----------------------------------------------------------
 -- Values that ALL weapons share/use
 -- override initVars() to add variables
@@ -145,7 +146,7 @@ end
 
 function baseWeap:init_sv(wpnSlot)
 	-- must be called like this
-	baseWeap.init_tool(self)
+	--baseWeap.init_tool(self)
 
 	PrecacheSFX(self)
 
@@ -153,7 +154,7 @@ function baseWeap:init_sv(wpnSlot)
 
 	-- Delete the raw sounds now that they are uneeded
 	FREE(self.init_sv)
-	FREE(self.init_tool)
+	--FREE(self.init_tool)
 	FREE(self.Sounds)
 	FREE(self.tickPlayer_cl)
 end
@@ -168,11 +169,14 @@ function baseWeap:init_cl(wpnSlot)
 	FREE(self.Sounds)
 	FREE(self.tickPlayer_sv)
 end
-
+--[[
 function baseWeap:init_tool()
-	RegisterTool(self.toolID, self.toolName, "MOD/models/xml/" .. self.model, self.toolSlot)
+	local prefix = 'RAW:' .. GetString(string.format('mods.available.%s.path', self.modID)) .. '/'
+	DebugPrint(prefix)
+	RegisterTool(self.toolID, self.toolName, loadExternalXML(self.model, prefix), self.toolSlot)
 	SetToolAmmoPickupAmount(self.toolID, self.ammoPickupSize)
 end
+]]
 
 -- Called on player join, after their weapons are set up
 function baseWeap:init_player()

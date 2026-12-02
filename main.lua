@@ -81,13 +81,27 @@ client.PWB_ANIMATOR = {}
 
 client.MAX_TEMPENTS = 48
 
+-- functions ran every frame
+PWB_ADDONTICKS = {}
+PWB_ADDONTICKSAMOUNT = 0
+
+-- functions ran on 60 FPS
+PWB_ADDONUPDS = {}
+PWB_ADDONUPDSAMOUNT = 0
+
 -- LIBRARYS
-#include "script/lib/pwbtoolanimation.lua"
+#include "script/lib/backend/pwbtoolanimation.lua"
+#include "script/lib/backend/base_util.lua"
 #include "script/lib/custommath.lua"
 #include "script/lib/vfx.lua"
 #include "script/lib/temp_ent.lua"
+#include "script/lib/weapon_util.lua"
+#include "script/lib/pack_loader.lua"
+
 #include "script/include/player.lua"
-#include "script/lib/util.lua"
+
+-- ACQUIRE MOD WEAPONS
+initPWB2Mods()
 
 -- WEAPON VARS
 GLOBAL_1DEGREE    = 0.00873
@@ -110,26 +124,11 @@ GLOBAL_HEADSHOTMULT = 2.0
 #include "script/classes/baseWeap.lua"
 #include "script/classes/kfAnimations.lua"
 
--- ENTITIES
-#include "script/ents/grenade.lua"
-
--- WEAPONS
-#include "script/wpns/testgun.lua"
-#include "script/wpns/adsgun.lua"
-#include "script/wpns/patterngun.lua"
-#include "script/wpns/testshotgun.lua"
-#include "script/wpns/dragonbreath.lua"
-
-#include "script/wpns/meleetool.lua"
-
-#include "script/wpns/grenade.lua"
-
--- ANIMATIONS
-#include "script/wpns/anims/adsgun.lua"
-#include "script/wpns/anims/testshotgun.lua"
+-- LOAD WEAPON PACK BASEWEAP CLASS EXTENSIONS (must be done after including baseWeap)
+initBaseWeapExtensions()
 
 -- UI
-#include "script/lib/menu.lua"
+#include "script/lib/backend/menu.lua"
 
 ----------------------------------------------------------------------------------------------
 -- MAIN GLOBALS
@@ -150,9 +149,7 @@ GLOBAL_PLYR_WEAPONS     = {}
 GLOBAL_SPAWNED_ENTITIES = {}
 
 --============================================================================================
---============================================================================================
 -- MAIN CODE (DO NOT TOUCH UNLESS YOU KNOW WHAT YOU'RE DOING)
---============================================================================================
 --============================================================================================
 
 -- Destroy weapons on player leave
@@ -220,6 +217,10 @@ function server.tick(dt)
    for _, ent in pairs(GLOBAL_SPAWNED_ENTITIES) do
       ent:Tick(dt)
    end
+
+   for i=1, PWB_ADDONTICKSAMOUNT do
+      _G[PWB_ADDONTICKS[i]]()
+   end
 end
 
 -- Runs firing code
@@ -247,6 +248,10 @@ function server.update(dt)
       for i=1, GLOBAL_WEAPONS_AMNT do
          wpns[i]:Update(dt)
       end
+   end
+
+   for i=1, PWB_ADDONUPDSAMOUNT do
+      _G[PWB_ADDONUPDS[i]]()
    end
 end
 
@@ -304,6 +309,10 @@ function client.tick(dt)
    for _, ent in pairs(GLOBAL_SPAWNED_ENTITIES) do
       ent:Tick(dt)
    end
+
+   for i=1, PWB_ADDONTICKSAMOUNT do
+      _G[PWB_ADDONTICKS[i]]()
+   end
 end
 
 -- Global VFX
@@ -336,9 +345,11 @@ function client.update(dt)
       end
    end
 
-   client.PUNCHBASIC_Apply(dt)
-
    client.TENT_Update(dt, 10 --[[Gravity]])
+
+   for i=1, PWB_ADDONUPDSAMOUNT do
+      _G[PWB_ADDONUPDS[i]]()
+   end
 end
 
 local function DontDraw()

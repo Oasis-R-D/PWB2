@@ -1,6 +1,6 @@
-name = [PWB2] WEAPON BASE TEST PACK
+name = [PWB2] WEAPON BASE
 author = PackMan09
-description = [noupload]A completely revamped version of my weapon base! Contains 5 weapons to show new features
+description = [noupload]A completely revamped version of my weapon base!
 tags = Tool
 version = 2
 preview_image = preview.png

@@ -56,38 +56,6 @@ function client.VFX_DynLightDraw(dt)
 end
 
 --============================================================================================
---[[ BASIC VIEWPUNCH
-    Very optimized and basic viewpunch from the GoldSRC engine
-]]
---============================================================================================
-
-local cl_punchangle = Vec(0,0,0)
-
-function client.PUNCHBASIC_Apply(dt)
-	local len = VecLength(cl_punchangle)
-	if len <= 0 then return end
-
-	local t = Transform(Vec(), QuatEuler(cl_punchangle[1], cl_punchangle[2], cl_punchangle[3]))
-	SetPlayerCameraOffsetTransform(t, true)
-
-	client.PUNCHBASIC_Decay(dt, len)
-end
-
-function client.PUNCHBASIC_Decay(dt, len)
-	len = len - ((10.0 + len * 0.5) * dt)
-	len = math.max(len, 0.0)
-	cl_punchangle = VecScale(VecNormalize(cl_punchangle), len)
-end
-
-function client.PUNCHBASIC_Axis(axis, punch)
-	cl_punchangle[axis] = cl_punchangle[axis] + punch
-end
-
-function client.PUNCHBASIC_Vec(punch)
-	cl_punchangle = VecAdd(cl_punchangle, punch)
-end
-
---============================================================================================
 --[[ VIEWPUNCH
     PWB2's main viewpunch system from the Source engine, 
     uses a simulated spring for smooth movement.
@@ -158,6 +126,7 @@ function client.PUNCH_Reset(tolerance)
 	vecPunchAngleVel = Vec(0,0,0)
 end
 
+-- Uses elapsed firing time to increase recoil intensity over time
 function client.PUNCH_MachineGunKick(maxVerticleKickAngle, fireDurationTime, slideLimitTime )
 	local vecScratch = Vec()
 
@@ -175,7 +144,7 @@ function client.PUNCH_MachineGunKick(maxVerticleKickAngle, fireDurationTime, sli
 
 	--Wibble left and right
 	if math.random( -1, 1 ) >= 0 then
-		vecScratch[2] = vecScratch[2] * -1 
+		vecScratch[2] = vecScratch[2] * -1
 	end
 
 	--Wobble up and down
@@ -209,14 +178,13 @@ end
 
 local FOV_cur = nil
 local FOV_mult = 1
-local FOV_changeTime = 0.001 ^ (1.0 / 0.25 --[[TIME]])
+local FOV_changeTime = 0.001 ^ (1.0 / 0.25 --[[TIME TO TRANSITION]])
 
 function client.FOV_Apply(dt)
 	local baseFOV = GetFloat("options.gfx.fov")
 	if not FOV_cur then FOV_cur = baseFOV end
 
-	-- This should fix PWB2 mods conflicting
-	-- However making this a separate module would be more performant
+	-- Compatibility with other mods
 	if FOV_cur == baseFOV and FOV_mult == 1 then return end
 
 	FOV_cur = Lerp(FOV_cur, baseFOV*FOV_mult, 1 - FOV_changeTime ^ dt)
@@ -228,6 +196,66 @@ end
 -- Smoothly lerps the players FOV to (default setting * multiplier)
 function client.FOV_set(multiplier)
 	FOV_mult = multiplier
+end
+
+--============================================================================================
+--[[ DYNAMIC FOV
+	GoldSource styled "server sided" player aim recoil
+	Separate from the weapon class to save on memory
+	WARNING: Recoil will be higher in singleplayer, This is due to the game factoring
+	the viewpunch into the aim vector when playing singleplayer!
+]]
+--============================================================================================
+
+local playerRecoil = {}
+
+function AIM_RecoilTick(dt)
+	for p in Players() do
+		local len = VecLength(playerRecoil[p])
+		if len > 0 then
+			len = len - ((10.0 + len * 0.5) * dt)
+			len = math.max(len, 0.0)
+			playerRecoil[p] = VecScale(VecNormalize(playerRecoil[p]), len)
+		end
+	end
+end
+
+-- AIM_RECOILGET: Gets the aim direction's rotational offset used in FireBulletsPlayer()
+local function AIM_RecoilGet(p)
+	local recoil = playerRecoil[p]
+	return QuatEuler(recoil[1], recoil[2], recoil[3])
+end
+
+function AIM_RecoilGetVec(p)
+	return playerRecoil[p]
+end
+
+-- AIM_RECOILADD: Increments the aim direction's rotational offset used in FireBulletsPlayer()
+-- This MUST be ran on both the client and server or else desync will occur
+function AIM_RecoilAdd(p, recoilPos)
+	playerRecoil[p] = VecAdd(playerRecoil[p], recoilPos)
+end
+
+-- AIM_RECOILSET: Sets the aim direction's rotational offset used in FireBulletsPlayer()
+-- This MUST be ran on both the client and server or else desync will occur
+function AIM_RecoilSet(p, recoilPos)
+	playerRecoil[p] = VecCopy(recoilPos)
+end
+
+-- AIM_RECOILADDMULT: Increments the aim direction's rotational offset used in FireBulletsPlayer() by a vector, while also making the old value lower
+-- This MUST be ran on both the client and server or else desync will occur
+function AIM_RecoilAddMult(p, recoilPos, multiplier)
+	playerRecoil[p] = VecAdd(VecScale(playerRecoil[p], multiplier), recoilPos)
+end
+
+function AIM_RecoilApply(p, pos, dir)
+	local len = VecLength(playerRecoil[p])
+	if len == 0 then return dir end
+
+	local firingTrans = Transform(pos, QuatLookAt(pos, VecAdd(pos, dir)))
+	local localVec = TransformToLocalVec(firingTrans, dir)
+	localVec = QuatRotateVec(AIM_RecoilGet(p), localVec)
+	return TransformToParentVec(firingTrans, localVec)
 end
 
 --============================================================================================
