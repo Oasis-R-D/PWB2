@@ -10,3 +10,7 @@ You can request features to be implemented in PWB2. It's best if you describe th
 
 ## Making pull requests
 If the code you want to be merged into PWB2 is based on the work done in some other project, please state this explicitly and provide appropriate links for proper crediting to other authors.
+
+Make sure to consider compatibility with exisiting weapon packs, as non-backward compatible features should be minimized if possible.
+
+if the code inside the pull request is made with AI it will be treated as a feature request
