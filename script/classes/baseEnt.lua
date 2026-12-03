@@ -29,14 +29,14 @@ CurEntSlot = 1
      COMMON TROUBLESHOOTING:
      --- Client body transform is pointing to the origin
      When an entity is deleted, the server typically reaches the delete first. make sure
-     to store and update the transform on the client in a way to keep it after deletion.
+     to store and update the transform on the client in a way where it is kept after deletion.
      
-     --- Server's body doesn't exist on client for a short time after using MDL_SET_SV.
+     --- Server body doesn't exist on client for a short time after using MDL_SET_SV().
      The server body is found using a tag with the entity's slot, this means it may take
      some time to get the body on the client when latency is high.
 
      --- Velocity and body options
-     Velocity, origin and angles are set using .velocity, .origin and .angles only
+     Velocity, origin and angles are set using .velocity, .origin and .angles but only
      when using the fake physics. 
      
      For real physics, origin is only used to access the bodies origin.
@@ -46,7 +46,7 @@ CurEntSlot = 1
 
      --- EntCall error
      This error happens when an entity tries to reach it's server/client side counterpart
-     when it's slot on that side is not there. 
+     but cannot find it's counterpart due to the entity slot on that side being nil or skipped
      
      Nil typically happens when CurEntSlot is not properly incremented on each side when an
      entity is spawned or when one side is deleted before the call is received, try not to use
