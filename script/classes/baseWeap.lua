@@ -137,10 +137,10 @@ function baseWeap:initVars(owner)
 	self.owner				= owner
 
 	-- Muzzle position
-	self.muzzlePos			= Vec()
+	self.muzzleTrans		= Vec()
 
 	-- Eye position
-	self.eye				= Transform()
+	self.eyeTrans			= Transform()
 end
 
 --=========================================================================
@@ -182,20 +182,30 @@ end
 -- Override these if you need to have custom VFX or SFX for a weapon
 --=========================================================================
 
-function baseWeap:muzzleFlash(pos, size, color)
+function baseWeap:muzzleFlash(transform, size, color)
 	color = color or Vec(1, 1, 1)
-
-	if self.isLocal then
-		pos = VecAdd(pos, VecScale(GetPlayerVelocity(), GetTimeStep()))
-	end
-
-	local t = Transform(pos)
-	t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,GetRandomFloat(-15, 15)))
 
 	-- Create the flashSPR variable to hold the sprite
 	if not baseWeap.flashSPR then baseWeap.flashSPR = LoadSprite("gfx/glare.png") end
 
+	if self.isLocal then
+		transform.pos = VecAdd(transform.pos, VecScale(GetPlayerVelocity(), GLOBAL_DT))
+	end
+
+	local forward = TransformToParentVec(transform, Vec(0, 0,-1))
+	local t = Transform(transform.pos)
+
+	t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,GetRandomFloat(-15, 15)))
+
 	DrawSprite(baseWeap.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
+
+	-- Extrude
+	for i = 1, 2 do
+		size = size * 0.5
+		t.pos = VecAdd(t.pos, VecScale(forward, size * 0.5))
+		t.rot = QuatRotateQuat(t.rot, QuatEuler(0,0,GetRandomFloat(-60, 60)))
+		DrawSprite(baseWeap.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
+	end
 end
 
 -- defines sound data for the class
@@ -270,8 +280,8 @@ function baseWeap:tickPlayer_cl()
 	self.ammoTotal  = GetToolAmmo(self.toolID, self.owner)
 
 	local m = GetToolLocationWorldTransform("muzzle", self.owner)
-	self.muzzlePos = m and m.pos or self.muzzlePos
-	self.eye       = GetPlayerEyeTransform(self.owner)
+	self.muzzleTrans = m and m or self.muzzleTrans
+	self.eyeTrans  	 = GetPlayerEyeTransform(self.owner)
 
 	if self.isLocal then
 		for index, sound in pairs(self.followingSNDS) do
@@ -384,8 +394,8 @@ function baseWeap:tickPlayer_sv()
 	self.ammoTotal = GetToolAmmo(self.toolID, self.owner)
 
 	local m = GetToolLocationWorldTransform("muzzle", self.owner)
-	self.muzzlePos = m and m.pos or self.muzzlePos
-	self.eye       = GetPlayerEyeTransform(self.owner)
+	self.muzzleTrans = m and m or self.muzzleTrans
+	self.eyeTrans    = GetPlayerEyeTransform(self.owner)
 
 	for index, sound in pairs(self.followingSNDS) do
 		if (sound[2] - curTime) > GLOBAL_DT then
@@ -512,8 +522,8 @@ function baseWeap:BaseHolster()
 
 	self.lastShotInHoldTime = 0.0
 
-	self.muzzlePos = nil -- we set this every frame, just saves memory
-	self.eye 	   = nil -- ^^
+	self.muzzleTrans = nil -- we set this every frame, just saves memory
+	self.eyeTrans  	 = nil -- ^^
 end
 
 function baseWeap:DefaultReload(fDelay)
@@ -743,14 +753,13 @@ function baseWeap:MDL_ApplyBob()
 	bobtimes = {bt1, bt2, bt3}
 	bobs = {bobRight, bobUp, bobForward}
 
+	local cam = self.eyeTrans
+
+	local right   = TransformToParentVec(cam, Vec(1, 0, 0))
+	local up 	  = TransformToParentVec(cam, Vec(0, 1, 0))
+	local forward = TransformToParentVec(cam, Vec(0, 0,-1))
+
 	local org = Vec()
-
-	local cam = GetPlayerEyeTransform(self.owner)
-
-	local right = TransformToParentVec(cam, Vec(1,0,0))
-	local up = TransformToParentVec(cam, Vec(0,1,0))
-	local forward = TransformToParentVec(cam, Vec(0,0,-1))
-
 	for i=1, 3 do
 		org[i] = org[i] + bobRight	 * 0.33 * right[i]
 		org[i] = org[i] + bobUp		 * 0.17 * up[i]
