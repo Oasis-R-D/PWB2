@@ -6,28 +6,15 @@ The PWB2 weapon base is built to function like the basic weapon systems from
 Half-Life / Counter Strike and can fully support weapons from both with minimal adaptation.
 PWB2 uses Source Engine style player input, magazine handling, sprite muzzle flashes and viewpunch.
 
-
 However PWB2 can be used for all sorts of tools and tool types.
 
 Tools in PWB2 use Lua's "class" (metatable) system in order to abstract away the complicated portions. This means PWB2 is fully overridable per tool, allowing any function of the mod's tool systems to be changed if needed by any tool without affecting other tools. By using metatables, each tool can have their own custom static (white space defined to the class) and normal variables (assigned in function). Combining this means that tools can basically do anything while still being able to keep complex portions such as networking under the hood.
 
 ### USAGE
-<<<<<<< HEAD
 To make a tool (or tool pack), first you must create the pack mod to contain it.
-=======
-Tools in PWB2 use Lua meta-tables in order to abstract away complex portions of Teardown weapon design.
-to make a mod using this base, you can either copy the base weapon pack (found [HERE]) or start from scratch.
->>>>>>> 586e53aa5e17517035b778cb3d362bd857f0c344
 
-<<<<<<< HEAD
 Making a pack is pretty simple, you just need the proper file structure, a common main.lua file and a definitions file.
-=======
-to make a simple new weapon, define the class (MUST BE PREFIXED WITH 'C_'), static variables, SFX and then override
-common functions if/when needed (PrimaryAttack(), SecondaryAttack(), Reload(), initVars() etc).
-To hook the weapon into the base, add it into PWB2_definitions.lua and copy the weapon pack main file (NOT THE PWB2 MAIN FILE) into your mod and it will automatically work.
->>>>>>> 586e53aa5e17517035b778cb3d362bd857f0c344
 
-<<<<<<< HEAD
 Folder names are hardcoded to properly load the files, only name it differently if allowed 
 
 MOD FOLDER
@@ -70,10 +57,6 @@ To make a simple new tool, define the class (MUST BE PREFIXED WITH 'C_'), static
 
 Tool HUD order in relation to other tools in your weapon pack is set using the classes
 toolPos value or the load order if toolPos is not found.
-=======
-Tool HUD order in relation to your weapon pack is set using the classes
-toolPos value or the load order if toolPos is not found. Having multiple weapon packs will cause them to interlace if values overlap.
->>>>>>> 586e53aa5e17517035b778cb3d362bd857f0c344
 
 To make a simple new entity, define the class (MUST BE PREFIXED WITH 'E_'), create a function to spawn it, TO-DO: finish
 
