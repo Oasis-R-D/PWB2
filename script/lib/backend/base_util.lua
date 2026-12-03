@@ -34,11 +34,6 @@ function loadEntityClasses()
 	return classes
 end
 
-function loadExternalXML(file, path)
-	local fileNew = string.gsub(file, 'MOD/', path)
-	return fileNew
-end
-
 -- FREE: deletes inputted object (only works on functions/tables)
 function FREE(obj)
 	obj = nil

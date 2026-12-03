@@ -1,4 +1,4 @@
--- Loads weapon packs
+-- Loads weapon packs and contains utils pertaining to loading their assets
 
 --[[-----------------------------------------------------------------------------------------
 -- DOCUMENTATION:
@@ -7,16 +7,25 @@ Looks for mods with the file MOD/script/PWB2_Definitions.lua
 uses the table in PWB2_Definitions.lua to find the relevant scripts of the mod using prestructured
 locations (ents, wpns folders)
 
-Loads the code and then gives each entity, weapon and special variable the modID value
+Loads the code and then gives each entity, weapon and MODID_ variable the modID value
 
 - Weapons are given modID through the class prefix 'C_'
 - Entities are given modID through the class prefix 'E_'
-- Special variables are wherever the path is needed and are assigned using the prefix 'MODID_' and given the ID of the file it is in
-  SPECIAL VAR MUST BE A GLOBAL VAR DEFINED AS A BLANK STRING
+- Files are given modID through a variable with prefix 'MODID_'
 
 Actual weapon engine registration is done by the pack itself in main.lua (automatically)
 --------------------------------------------------------------------------------------------]]
 
+-- loads modpath/pathfilestructure
+function LoadSoundExternal(modID, path, nominalDistance)
+    nominalDistance = nominalDistance and nominalDistance or 10
+    return LoadSound('RAW:' .. GetString(string.format('mods.available.%s.path', modID)) .. '/' .. path, nominalDistance)
+end
+
+function LoadXML_External(file, path)
+	local fileNew = string.gsub(file, 'MOD/', path)
+	return fileNew
+end
 
 local TYPE_NONE = 0
 local TYPE_WEAPON = 1
@@ -35,9 +44,9 @@ function initPWB2Mods()
             local mod_root = GetString(string.format('mods.available.%s.path', modID))
             local mod_PWB2root = mod_root .. '/script/PWB2_Definitions.lua'
 
-            local chunk, error_message = loadfile(mod_PWB2root)
+            local chunk = loadfile(mod_PWB2root)
             if chunk then
-                local ok, message = pcall(chunk)
+                local ok = pcall(chunk)
 
                 if ok then
                     local definitions = GetModDefinitions()
@@ -61,9 +70,9 @@ function initPWB2Mods()
                     loadPWB2DefinitionsGroup(mod_root .. "/script/ents/", modID, definitions.ents,     TYPE_ENTITY)
 
                     for j=1, #definitions.wpnExtension do
-                        local chunk, error_message = loadfile(mod_root .. "/script/" .. definitions.wpnExtension[j] .. ".lua")
-                        if chunk then
-                            table.insert(PWB_BASEWEAPEXTENSIONS, chunk)
+                        local extensionChunk = loadfile(mod_root .. "/script/" .. definitions.wpnExtension[j] .. ".lua")
+                        if extensionChunk then
+                            table.insert(PWB_BASEWEAPEXTENSIONS, extensionChunk)
                         end
                     end
 
@@ -79,7 +88,7 @@ function initBaseWeapExtensions()
 
         setfenv(PWB_BASEWEAPEXTENSIONS[i], env)
 
-        local ok, message = pcall(PWB_BASEWEAPEXTENSIONS[i])
+        pcall(PWB_BASEWEAPEXTENSIONS[i])
     end
 
     FREE(PWB_BASEWEAPEXTENSIONS)
@@ -98,9 +107,7 @@ function loadPWB2File(path, group_type, modID)
         local env = setmetatable({}, {__index = _G, __newindex = _G})
 
         setfenv(chunk, env)
-        local ok, message = pcall(chunk)
-
-        --DebugPrint(path .. string.format('%s, %s', ok and ' OK' or ' BAD', message or ''))
+        local ok = pcall(chunk)
 
         if ok then
             -- Give the assigned modID
@@ -114,8 +121,8 @@ function loadPWB2File(path, group_type, modID)
                 prefix = "MODID_"
 
                 for k, v in pairs(_G) do
-                    if type(k) == "string" and type(v) == "string" and #string <= 1 and string.sub(k, 1, #prefix) == prefix then
-                        v = modID
+                    if type(k) == "string" and type(v) == "string" and #string < #prefix and string.sub(k, 1, #prefix) == prefix then
+                        _G[k] = modID
                     end
                 end
             end

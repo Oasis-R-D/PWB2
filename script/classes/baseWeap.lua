@@ -173,7 +173,7 @@ end
 function baseWeap:init_tool()
 	local prefix = 'RAW:' .. GetString(string.format('mods.available.%s.path', self.modID)) .. '/'
 	DebugPrint(prefix)
-	RegisterTool(self.toolID, self.toolName, loadExternalXML(self.model, prefix), self.toolSlot)
+	RegisterTool(self.toolID, self.toolName, LoadXML_External(self.model, prefix), self.toolSlot)
 	SetToolAmmoPickupAmount(self.toolID, self.ammoPickupSize)
 end
 ]]
@@ -598,19 +598,33 @@ function baseWeap:MDL_CallAnimator(dt)
 	tickToolAnimator(client.PWB_ANIMATOR[self.owner], dt, nil, self.owner)
 end
 
+function baseWeap:MDL_CalcRoll()
+	local rollangle = 100
+	local rollspeed = 700
+
+	local right = TransformToParentVec(GetPlayerEyeTransform(self.owner), Vec(1,0,0))
+
+	local side = VecDot(GetPlayerVelocity(self.owner), right)
+
+	local sign = side < 0 and -1 or 1
+	side = math.abs(side)
+
+	local value = rollangle
+
+	if side < rollspeed then
+		side = side * value / rollspeed
+	else
+		side = value
+	end
+
+	return side * sign * self.idleCycleScale * 5 -- 5 is the actual max angle
+end
+
 -- Applies model poses, recoil, idle and angular offsets
 function baseWeap:MDL_Animate(dt)
 	if self.isLocal then
 		self:MDL_ApplyPos(dt)
-
-		if VecLength(self.recoilAng) <= 0.000001 and VecLength(self.recoilAngVel) <= 0.000001 then
-			self.recoilAng 	  = Vec()
-			self.recoilAngVel = Vec()
-		else
-			self:MDL_DecayPunchAng(dt)
-		end
-
-		client.PWB_ANIMATOR[self.owner].offsetTransform.rot = QuatEuler(self.recoilAng[1], self.recoilAng[2], self.recoilAng[3])
+		self:MDL_ApplyAng(dt)
 
 		self:KF_Animate(dt)
 	else
@@ -698,6 +712,73 @@ function baseWeap:MDL_PunchPosReset(tolerance)
 	self.recoilPos = Vec()
 end
 
+
+-- Supposedly Quakeworld bob code
+function baseWeap:V_CalcBob(dt, freqmod, bobtime, bob )
+	--[[
+	if GetPlayerGroundContact(self.owner) == false or GetTime() == lasttime then
+		-- just use old value
+		return bob, bobtime, lasttime
+	end
+	]]
+
+	local bobAmount = 0.5
+	local bobAmount2 = 0.01
+	local bobCycle = 0.8
+
+	bobtime = bobtime + dt * freqmod
+	local cycle = bobtime - math.floor( bobtime / bobCycle ) * bobCycle
+	cycle = cycle / bobCycle
+
+	if cycle < bobAmount then
+		cycle = math.pi * cycle / bobAmount
+	else
+		cycle = math.pi + math.pi * ( cycle - bobAmount ) / ( 1.0 - bobAmount )
+	end
+
+	-- bob is proportional to simulated velocity in the xy plane
+	-- (don't count Z, or jumping messes it up)
+	-- TO-DO: Scale properly for TD movement speed (compared to Post-Human)
+	local vel = VecScale(GetPlayerVelocity(self.owner), 39.37)
+	vel[2] = 0
+
+	bob = math.sqrt( vel[1] * vel[1] + vel[3] * vel[3]) * bobAmount2
+
+	-- apply cycle
+	bob = bob * 0.3 + bob * 0.7 * math.sin( cycle )
+	clamp(bob, -7, 4)
+
+	return bob / 39.37, bobtime
+end
+
+local bobtimes = {0,0,0}
+local bobs = {0,0,0}
+function baseWeap:MDL_ApplyBob(dt)
+	local bobRight,   bt1 = self:V_CalcBob(dt, 0.75, bobtimes[1], bobs[1])
+	local bobUp, 	  bt2 = self:V_CalcBob(dt, 1.50, bobtimes[2], bobs[2])
+	local bobForward, bt3 = self:V_CalcBob(dt, 1.00, bobtimes[3], bobs[3])
+	bobtimes = {bt1, bt2, bt3}
+	bobs = {bobRight, bobUp, bobForward}
+
+	local org = Vec()
+
+	local cam = GetPlayerEyeTransform(self.owner)
+
+	local right = TransformToParentVec(cam, Vec(1,0,0))
+	local up = TransformToParentVec(cam, Vec(0,1,0))
+	local forward = TransformToParentVec(cam, Vec(0,0,-1))
+
+	for i=1, 3 do
+		org[i] = org[i] + bobRight	 * 0.33 * right[i]
+		org[i] = org[i] + bobUp		 * 0.17 * up[i]
+		org[i] = org[i] - bobForward * 0.17 * forward[i]
+	end
+
+	org[3] = org[3] + bobRight
+
+	return VecScale(org, math.min(self.idleCycleScale*3,1))
+end
+
 -- MODEL_APPLYPOS: Applies positional recoil, idle cycle and the Y offset
 function baseWeap:MDL_ApplyPos(dt)
 	if self.isLocal and not GetBool("game.thirdperson") then
@@ -706,6 +787,9 @@ function baseWeap:MDL_ApplyPos(dt)
 			GetBodyTransform(GetToolBody(self.owner)),
 			Vec(0, -0.03 * self.idleCycleScale, 0)
 		)
+
+		-- Add bob
+		shiftedPos = VecSub(shiftedPos, self:MDL_ApplyBob(dt))
 
 		local idlePos = Vec(
 			math.sin(self.idleCycleTime*0.5) + math.cos(self.idleCycleTime*0.25),
@@ -728,6 +812,23 @@ function baseWeap:MDL_ApplyPos(dt)
 	else
 		self.idleCycleScale = Lerp(self.idleCycleScale, 1.0, dt)
 	end
+end
+
+function baseWeap:MDL_ApplyAng(dt)
+	if VecLength(self.recoilAng) <= 0.000001 and VecLength(self.recoilAngVel) <= 0.000001 then
+		self.recoilAng 	  = Vec()
+		self.recoilAngVel = Vec()
+	else
+		self:MDL_DecayPunchAng(dt)
+	end
+
+	-- Apply bob and roll
+	local angles = VecCopy(self.recoilAng)
+	angles[2] = angles[2] - bobs[1] * 0.3
+	angles[1] = angles[1] - bobs[2] * 0.5
+	angles[3] = angles[3] - bobs[3] * 0.3 - self:MDL_CalcRoll()
+
+	client.PWB_ANIMATOR[self.owner].offsetTransform.rot = QuatEuler(angles[1], angles[2], angles[3])
 end
 
 --=========================================================================
