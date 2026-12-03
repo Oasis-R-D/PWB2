@@ -17,8 +17,8 @@ local function getSignedAngle(vec0, vec1, axis)
     end
 end
 
-local function dampVal(rate, dt)
-    return 1.0 - 2.0^(-rate * dt)
+local function dampVal(rate)
+    return 1.0 - 2.0^(-rate * GLOBAL_DT)
 end
 
 local function HandPose()
@@ -80,7 +80,7 @@ function ToolAnimator()
     return anim
 end
 
-function tickToolAnimator(toolAnimator, dt, defaultPoseTransform, playerId, swingamnts, swingamntsALT, noheldaction)
+function tickToolAnimator(toolAnimator, defaultPoseTransform, playerId, swingamnts, swingamntsALT, noheldaction)
 	swingamnts = swingamnts or ""
     swingamntsALT = swingamntsALT or ""
 	noheldaction = noheldaction or false
@@ -136,7 +136,7 @@ function tickToolAnimator(toolAnimator, dt, defaultPoseTransform, playerId, swin
 		mixWithPose(prefix.."secaction_crouch"..swingamntsALT, getCrouching(playerId), pose, poseRightHand, poseLeftHand, playerId)
 	end
 
-    toolAnimator.timeSinceFire = toolAnimator.timeSinceFire + dt
+    toolAnimator.timeSinceFire = toolAnimator.timeSinceFire + GLOBAL_DT
     if (InputDown("usetool", playerId) and noheldaction == false) or toolAnimator.forceActionPose or toolAnimator.forceSecondaryActionPose then
         toolAnimator.timeSinceFire = 0.0
     end
@@ -176,7 +176,7 @@ function tickToolAnimator(toolAnimator, dt, defaultPoseTransform, playerId, swin
     if useAltPose then
         changeRate = 20.0
     end
-    local a = dampVal(changeRate, dt)
+    local a = dampVal(changeRate)
     mixInTransform(toolAnimator.poseTransform, pose, a)
     mixInHand(toolAnimator.rightHand, poseRightHand, a)
     mixInHand(toolAnimator.leftHand, poseLeftHand, a)
@@ -211,12 +211,12 @@ function tickToolAnimator(toolAnimator, dt, defaultPoseTransform, playerId, swin
 
         -- Rotate tool
         if useAimRotation then
-            local b = dampVal(15.0, dt)
+            local b = dampVal(15.0)
             local _, target = getAimTarget(10.0, playerId)
             local rot = getAimRotation(target, t.pos)
             toolAnimator.toolRotation = QuatSlerp(toolAnimator.toolRotation, rot, b)
         else
-            local b = dampVal(30.0, dt)
+            local b = dampVal(30.0)
             local pitchScale = toolAnimator.toolPitchScale
             if useAltPose then
                 pitchScale = pitchScale * 0.4
@@ -244,7 +244,7 @@ function tickToolAnimator(toolAnimator, dt, defaultPoseTransform, playerId, swin
         local offset = solveIntersection(center, toolAnimator.collider.radius)
         offset = TransformToLocalVec(toWorld, offset)
 
-        local alpha = dampVal(100.0, dt)
+        local alpha = dampVal(100.0)
         toolAnimator.solverOffset = VecAdd(toolAnimator.solverOffset,
             VecScale(VecSub(offset, toolAnimator.solverOffset), alpha))
 

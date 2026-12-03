@@ -119,6 +119,8 @@ GLOBAL_20DEGREES  = 0.17365
 
 GLOBAL_HEADSHOTMULT = 2.0
 
+GLOBAL_DT = 0
+
 -- MAIN
 #include "script/classes/baseEnt.lua"
 #include "script/classes/baseWeap.lua"
@@ -173,6 +175,7 @@ local function CheckDeathReset()
 
 		local wpns = GLOBAL_PLYR_WEAPONS[p]
 		for j=1, GLOBAL_WEAPONS_AMNT do
+         wpns[j]:Destroy(false)
 			wpns[j]:initVars(p)
 		end
    end
@@ -191,6 +194,7 @@ end
 
 -- Doesn't need used
 function server.tick(dt)
+   GLOBAL_DT = dt
    for p, wpns in pairs(GLOBAL_PLYR_WEAPONS) do
       local tool = GetPlayerTool(p)
 
@@ -207,15 +211,15 @@ function server.tick(dt)
          local wpnPlyr = wpns[i]
 
          if tool == wpnPlyr.toolID then
-            wpnPlyr:tickPlayer_sv(dt)
+            wpnPlyr:tickPlayer_sv()
          end
 
-         wpnPlyr:Tick(dt)
+         wpnPlyr:Tick()
       end
    end
 
    for _, ent in pairs(GLOBAL_SPAWNED_ENTITIES) do
-      ent:Tick(dt)
+      ent:Tick()
    end
 
    for i=1, PWB_ADDONTICKSAMOUNT do
@@ -225,13 +229,15 @@ end
 
 -- Runs firing code
 function server.update(dt)
+   GLOBAL_DT = dt
+
    for p in PlayersRemoved() do
       RemovePlayer(p)
    end
 
    CheckDeathReset()
 
-   AIM_RecoilTick(dt)
+   AIM_RecoilTick()
 
    for p in PlayersAdded() do
 		AIM_RecoilSet(p, Vec())
@@ -246,7 +252,7 @@ function server.update(dt)
 
    for _, wpns in pairs(GLOBAL_PLYR_WEAPONS) do
       for i=1, GLOBAL_WEAPONS_AMNT do
-         wpns[i]:Update(dt)
+         wpns[i]:Update()
       end
    end
 
@@ -270,6 +276,8 @@ end
 
 -- Runs majority of weapon code
 function client.tick(dt)
+   GLOBAL_DT = dt
+
    for p in PlayersRemoved() do
       RemovePlayer(p)
    end
@@ -291,23 +299,23 @@ function client.tick(dt)
       for i=1, GLOBAL_WEAPONS_AMNT do
          local wpnPlyr = wpns[i]
          if tool == wpnPlyr.toolID then
-            wpnPlyr:tickPlayer_cl(dt)
+            wpnPlyr:tickPlayer_cl()
          end
 
-         wpnPlyr:Tick(dt)
+         wpnPlyr:Tick()
       end
    end
 
-   client.FOV_Apply(dt)
+   client.FOV_Apply()
 
-   client.PUNCH_Apply(dt)
+   client.PUNCH_Apply()
 
-   client.VFX_DynLightDraw(dt)
+   client.VFX_DynLightDraw()
 
    client.settingsTick()
 
    for _, ent in pairs(GLOBAL_SPAWNED_ENTITIES) do
-      ent:Tick(dt)
+      ent:Tick()
    end
 
    for i=1, PWB_ADDONTICKSAMOUNT do
@@ -317,7 +325,9 @@ end
 
 -- Global VFX
 function client.update(dt)
-   AIM_RecoilTick(dt)
+   GLOBAL_DT = dt
+
+   AIM_RecoilTick()
 
    for p in PlayersAdded() do
       AIM_RecoilSet(p, Vec())
@@ -333,19 +343,19 @@ function client.update(dt)
 
    for _, wpns in pairs(GLOBAL_PLYR_WEAPONS) do
       for i=1, GLOBAL_WEAPONS_AMNT do
-         wpns[i]:Update(dt)
+         wpns[i]:Update()
       end
    end
 
    local wpns = GLOBAL_PLYR_WEAPONS[GetLocalPlayer()]
    for i=1, GLOBAL_WEAPONS_AMNT do
       if not wpns[i].holstered then
-         wpns[i]:KF_Advance(dt)
+         wpns[i]:KF_Advance()
          break
       end
    end
 
-   client.TENT_Update(dt, 10 --[[Gravity]])
+   client.TENT_Update(10 --[[Gravity]])
 
    for i=1, PWB_ADDONUPDSAMOUNT do
       _G[PWB_ADDONUPDS[i]]()

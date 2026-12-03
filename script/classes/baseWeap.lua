@@ -1,11 +1,9 @@
---============================================================================================
--- 	 weapon function defaults. Override functions here in child classes to make new guns!
--- 							  (see main.lua for more info)
+--===============================================================================================
+-- 	   weapon function defaults. Override functions here in child classes to make new guns!
+-- 		   					    (see README.md for more info)
 --
 -- override the functions in this file instead of overwriting unless you know what you're doing!
---
---				   for making melee weapons, see code in 'meleetool.lua'
---============================================================================================
+--===============================================================================================
 
 baseWeap = {}
 
@@ -14,20 +12,20 @@ baseWeap = {}
 --
 ---These are shared for all instances of
 -- the class and they don't need redefined
--- for a weapon if using the default value.
+-- for a weapon if using the baseWeap value.
 --
 -- Weapons can define their own
 -- custom static values if needed.
 -----------------------------------------------------------
-baseWeap.model	   = "mdl.xml"  -- XML model file, parses from "MOD/models/xml/"
-baseWeap.casingOrg = Vec(0,0,0) -- Where casings are ejected  
+baseWeap.model	   = "mdl.xml"  -- XML model file, from "MOD/models/xml/"
+baseWeap.casingOrg = Vec(0,0,0) -- Where casings are ejected (if needed)
 
-baseWeap.toolID   = "basetool"		 -- Used by the engine. Lowercase and no spaces
+baseWeap.toolID   = "basetool"		 -- Lowercase and no spaces (KEEP UNIQUE)
 baseWeap.toolName = "PWB2 Base Tool" -- shown in killfeed
 baseWeap.toolSlot = 0
 baseWeap.toolPos  = -1 				 -- placement in the hud column
 
-baseWeap.ammoLoadedMax 	  = 0						-- Max clip 	 	-- -1 for no clip (pulls from reserve)
+baseWeap.ammoLoadedMax 	  = WEAPON_NOCLIP			-- Max clip 	 	-- -1 for no clip (pulls from reserve)
 baseWeap.ammoAltLoadedMax = 0 						-- Max alt clip 	-- -1 for no clip (pulls from reserve)
 baseWeap.ammoPickupSize	  = baseWeap.ammoLoadedMax	-- Defaults to full mag
 baseWeap.dmg_world		  = 0						-- Size of hole in meters
@@ -41,16 +39,21 @@ baseWeap.recoilAngSpring = 65  -- bigger number increases the speed at which the
 baseWeap.recoilAngDamp	 = 9   -- bigger number makes the response more damped, smaller is less damped
 							   -- currently the system will overshoot, with larger damping values it won't
 
-baseWeap.anims = {} -- Table of keyframed weapon animations. Override this inside of a anim file in wpns/anims (see testanim.lua)
+-- Table of keyframed weapon animations
+-- Override this inside of a anim file in wpns/anims
+-- See base pack animations for details
+baseWeap.anims = {}
 
+-- Mod ID of the weapon (automatically set)
+-- Used for loading model and sounds
 baseWeap.modID = 0
+
 -----------------------------------------------------------
 -- Values that ALL weapons share/use
 -- override initVars() to add variables
 -- add 'baseWeap.initVars(self, owner)'
--- at the beginning if overriding vars
--- at the end otherwise if preferred
-
+-- at the beginning if overriding vars at the end otherwise
+--
 -- This is called on player death to reset vars,
 -- Check if a variable already exists before setting
 -- if you don't want it reset.
@@ -145,16 +148,12 @@ end
 --=========================================================================
 
 function baseWeap:init_sv(wpnSlot)
-	-- must be called like this
-	--baseWeap.init_tool(self)
-
 	PrecacheSFX(self)
 
 	self.weaponSlot	= wpnSlot
 
 	-- Delete the raw sounds now that they are uneeded
 	FREE(self.init_sv)
-	--FREE(self.init_tool)
 	FREE(self.Sounds)
 	FREE(self.tickPlayer_cl)
 end
@@ -169,20 +168,12 @@ function baseWeap:init_cl(wpnSlot)
 	FREE(self.Sounds)
 	FREE(self.tickPlayer_sv)
 end
---[[
-function baseWeap:init_tool()
-	local prefix = 'RAW:' .. GetString(string.format('mods.available.%s.path', self.modID)) .. '/'
-	DebugPrint(prefix)
-	RegisterTool(self.toolID, self.toolName, LoadXML_External(self.model, prefix), self.toolSlot)
-	SetToolAmmoPickupAmount(self.toolID, self.ammoPickupSize)
-end
-]]
 
 -- Called on player join, after their weapons are set up
 function baseWeap:init_player()
 	if server then
 		SetToolEnabled(self.toolID, true, self.owner)
-		SetToolAmmo(self.toolID, 9999, self.owner)
+		SetToolAmmo(self.toolID, 9999, self.owner) -- TO-DO: breaks gamemodes?
 	end
 end
 
@@ -207,19 +198,16 @@ function baseWeap:muzzleFlash(pos, size, color)
 	DrawSprite(baseWeap.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
 end
 
--- defines sound data per weapon class
--- sounds are automatically parsed from the mod's snd folder unless baseSND is true
--- dist and loop are optional and default to values shown in table
--- index is optional and defaults to order loaded (shown below)
--- x sv (index 1 on sv)
--- y cl (index 1 on cl)
--- z cl (index 2 on cl)
--- NOTE: if you really want to save space, 
--- you can access sounds from other weapon classes instead of duplicating them
+-- defines sound data for the class
+-- sfx parsed from PACK/snd unless 
+-- - PWB2/snd/base if starts with 'base/'
+-- - teardown/data if baseSND is true
+-- bracketed inputs are optional and defaults to value shown
+-- index defaults to order loaded on sv/cl
 function baseWeap:Sounds()
 	return {
---  	   SOUND	  load to	  [index]      [loop] [baseSND] [dist]
-		{"SOUND.ogg", "sv|cl", "name/num/nil",  false,	false,    10}
+--  	   SOUND	    load to	       [index]       [loop] [baseSND] [dist]
+		{"SOUND.ogg", "sv or cl", "name/[num]/nil",  false,	  false,    10}
 	}
 end
 
@@ -240,14 +228,11 @@ end
 function baseWeap:Deploy()   		 		  	end -- called on weapon equipped
 function baseWeap:Holster()			  		   	end -- called on weapon unequipped
 
-function baseWeap:PrimaryAttack(dt)   		   	end -- called on firing conditions met
-function baseWeap:SecondaryAttack(dt) 		   	end -- called on secondary firing conditions met
+function baseWeap:PrimaryAttack()   		   	end -- called on firing conditions met
+function baseWeap:SecondaryAttack() 		   	end -- called on secondary firing conditions met
 
 function baseWeap:Reload()            		   	end -- called on reload start
 function baseWeap:WeaponIdle()		  		   	end -- called when no buttons pressed
-
-function baseWeap:MDL_CustomAnimate(dt)	  		end -- called every frame, use for adding custom
-										 	    	-- weapon movement, such as PWB1 style slide/pump anims
 
 -- Override these if the weapon has extra conditions needed for firing
 -- I.E. Weapon uses multiple rounds in the mag per fire
@@ -257,7 +242,7 @@ function baseWeap:SV_DontFireAltCond()  return true  end -- don't check by defau
 
 -- Called when the player dies or the player leaves
 -- (in which case completely will be true)
-function baseWeap:Destroy(completely)			end
+function baseWeap:Destroy(leftGame)	end
 
 --=========================================================================
 -- Always ran shared update/tick func
@@ -267,19 +252,19 @@ function baseWeap:Destroy(completely)			end
 -- Useful for adding custom projectiles
 --=========================================================================
 
-function baseWeap:Update(dt) end
+function baseWeap:Update() end
 
-function baseWeap:Tick(dt) end
+function baseWeap:Tick() end -- Called every tick 
 
 --=========================================================================
 -- 	Input handling and HUD
 --=========================================================================
 
-function baseWeap:tickPlayer_cl(dt)
+function baseWeap:tickPlayer_cl()
 	if PWB_SETTING.debug then
 		self:Debug() end
 
-	self:MDL_Animate(dt)
+	self:MDL_Animate()
 
 	local curTime   = GetTime()
 	self.ammoTotal  = GetToolAmmo(self.toolID, self.owner)
@@ -290,7 +275,7 @@ function baseWeap:tickPlayer_cl(dt)
 
 	if self.isLocal then
 		for index, sound in pairs(self.followingSNDS) do
-			if (sound[2] - curTime) > dt then
+			if (sound[2] - curTime) > GLOBAL_DT then
 				PlayLoop(sound[1], GetPlayerPos(), 1.0)
 			else
 				SetSoundLoopProgress(sound[1])
@@ -361,9 +346,9 @@ function baseWeap:tickPlayer_cl(dt)
 	end
 
 	if altfireKeyDown and self:CanAttack(self.nextAltFire, curTime) then
-		self:BaseSecondaryAttack(dt, empty_sec)
+		self:BaseSecondaryAttack(empty_sec)
 	elseif fireKeyDown and self:CanAttack(self.nextFire, curTime) then
-		self:BasePrimaryAttack(dt, empty_prim)
+		self:BasePrimaryAttack(empty_prim)
 	elseif InputDown("r", self.owner) and self.ammoLoadedMax ~= WEAPON_NOCLIP and not self.inReload and self:CanAttack(math.max(self.nextFire, self.nextAltFire), curTime) then
 		-- reload when reload is pressed, or if no buttons are down and weapon is empty.
 		self:Reload()
@@ -391,7 +376,7 @@ end
 
 -- Server only cares about firing
 -- Don't simulate reloading or clip amount
-function baseWeap:tickPlayer_sv(dt)
+function baseWeap:tickPlayer_sv()
 	if PWB_SETTING.debug then
 		self:Debug() end
 
@@ -403,7 +388,7 @@ function baseWeap:tickPlayer_sv(dt)
 	self.eye       = GetPlayerEyeTransform(self.owner)
 
 	for index, sound in pairs(self.followingSNDS) do
-		if (sound[2] - curTime) > dt then
+		if (sound[2] - curTime) > GLOBAL_DT then
 			PlayLoop(sound[1], GetPlayerPos(self.owner), 1.0)
 		else
 			SetSoundLoopProgress(sound[1])
@@ -430,9 +415,9 @@ function baseWeap:tickPlayer_sv(dt)
     end
 
 	if self.inSecondary == true and self:CanAttack(self.nextAltFire, curTime) then
-		self:SecondaryAttack(dt)
+		self:SecondaryAttack()
 	elseif self.inPrimary == true and self:CanAttack(self.nextFire, curTime) then
-		self:PrimaryAttack(dt)
+		self:PrimaryAttack()
 	end
 
 	-- used for when you need extra stuff in WeaponIdle
@@ -441,7 +426,7 @@ function baseWeap:tickPlayer_sv(dt)
 	end
 end
 
-function baseWeap:BasePrimaryAttack(dt, empty)
+function baseWeap:BasePrimaryAttack(empty)
 	if empty then
 		self.firedOnEmpty = true
 	elseif self.isLocal then
@@ -453,10 +438,10 @@ function baseWeap:BasePrimaryAttack(dt, empty)
 		end
 	end
 
-	self:PrimaryAttack(dt)
+	self:PrimaryAttack()
 end
 
-function baseWeap:BaseSecondaryAttack(dt, empty)
+function baseWeap:BaseSecondaryAttack(empty)
 	if empty then
 		self.firedOnEmpty = true
 	elseif self.isLocal then
@@ -473,7 +458,7 @@ function baseWeap:BaseSecondaryAttack(dt, empty)
 		client.PWB_ANIMATOR[self.owner].timeSinceFire = 0.0
 	end
 
-	self:SecondaryAttack(dt)
+	self:SecondaryAttack()
 end
 
 function baseWeap:BaseDeploy(curTime)
@@ -594,8 +579,8 @@ end
 --=========================================================================
 
 -- Override to modify inputs
-function baseWeap:MDL_CallAnimator(dt)
-	tickToolAnimator(client.PWB_ANIMATOR[self.owner], dt, nil, self.owner)
+function baseWeap:MDL_CallAnimator()
+	tickToolAnimator(client.PWB_ANIMATOR[self.owner], nil, self.owner)
 end
 
 function baseWeap:MDL_CalcRoll()
@@ -621,21 +606,19 @@ function baseWeap:MDL_CalcRoll()
 end
 
 -- Applies model poses, recoil, idle and angular offsets
-function baseWeap:MDL_Animate(dt)
+function baseWeap:MDL_Animate()
 	if self.isLocal then
-		self:MDL_ApplyPos(dt)
-		self:MDL_ApplyAng(dt)
+		self:MDL_ApplyPos()
+		self:MDL_ApplyAng()
 
-		self:KF_Animate(dt)
+		self:KF_Animate()
 	else
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = self.recoilPos
 	end
 
-	self:MDL_DecayPunchPos(dt)
+	self:MDL_DecayPunchPos()
 
-	self:MDL_CustomAnimate(dt)
-
-	self:MDL_CallAnimator(dt)
+	self:MDL_CallAnimator()
 end
 
 -- MODEL_PUNCHPOS: Positional recoil of the weapon model
@@ -649,26 +632,26 @@ function baseWeap:MDL_PunchAng(punchAngles, mult)
 	self.recoilAngVel = VecAdd(self.recoilAngVel, VecScale(punchAngles, mult))
 end
 
-function baseWeap:MDL_DecayPunchPos(dt)
+function baseWeap:MDL_DecayPunchPos()
 	local len = VecLength(self.recoilPos)
 	if len == 0 then
 		self.recoilPos = Vec()
 		return
 	end
 
-	len = len - ((2 + len * self.recoilPosDecay) * dt)
+	len = len - ((2 + len * self.recoilPosDecay) * GLOBAL_DT)
 	len = math.max(len, 0)
 	self.recoilPos = VecScale(VecNormalize(self.recoilPos), len)
 end
 
-function baseWeap:MDL_DecayPunchAng(dt)
-	self.recoilAng = VecAdd(self.recoilAng, VecScale(self.recoilAngVel, dt))
-	local damping = math.max(1 - (self.recoilAngDamp * dt), 0)
+function baseWeap:MDL_DecayPunchAng()
+	self.recoilAng = VecAdd(self.recoilAng, VecScale(self.recoilAngVel, GLOBAL_DT))
+	local damping = math.max(1 - (self.recoilAngDamp * GLOBAL_DT), 0)
 
 	self.recoilAngVel = VecScale(self.recoilAngVel, damping)
 
 	-- torsional spring
-	local springForceMagnitude = math.min(self.recoilAngSpring * dt, 2.0)
+	local springForceMagnitude = math.min(self.recoilAngSpring * GLOBAL_DT, 2.0)
 	self.recoilAngVel = VecSub(self.recoilAngVel, VecScale(self.recoilAng, springForceMagnitude))
 
 	-- don't wrap around
@@ -714,7 +697,7 @@ end
 
 
 -- Supposedly Quakeworld bob code
-function baseWeap:V_CalcBob(dt, freqmod, bobtime, bob )
+function baseWeap:V_CalcBob(freqmod, bobtime, bob )
 	--[[
 	if GetPlayerGroundContact(self.owner) == false or GetTime() == lasttime then
 		-- just use old value
@@ -726,7 +709,7 @@ function baseWeap:V_CalcBob(dt, freqmod, bobtime, bob )
 	local bobAmount2 = 0.01
 	local bobCycle = 0.8
 
-	bobtime = bobtime + dt * freqmod
+	bobtime = bobtime + GLOBAL_DT * freqmod
 	local cycle = bobtime - math.floor( bobtime / bobCycle ) * bobCycle
 	cycle = cycle / bobCycle
 
@@ -753,10 +736,10 @@ end
 
 local bobtimes = {0,0,0}
 local bobs = {0,0,0}
-function baseWeap:MDL_ApplyBob(dt)
-	local bobRight,   bt1 = self:V_CalcBob(dt, 0.75, bobtimes[1], bobs[1])
-	local bobUp, 	  bt2 = self:V_CalcBob(dt, 1.50, bobtimes[2], bobs[2])
-	local bobForward, bt3 = self:V_CalcBob(dt, 1.00, bobtimes[3], bobs[3])
+function baseWeap:MDL_ApplyBob()
+	local bobRight,   bt1 = self:V_CalcBob(0.75, bobtimes[1], bobs[1])
+	local bobUp, 	  bt2 = self:V_CalcBob(1.50, bobtimes[2], bobs[2])
+	local bobForward, bt3 = self:V_CalcBob(1.00, bobtimes[3], bobs[3])
 	bobtimes = {bt1, bt2, bt3}
 	bobs = {bobRight, bobUp, bobForward}
 
@@ -780,7 +763,7 @@ function baseWeap:MDL_ApplyBob(dt)
 end
 
 -- MODEL_APPLYPOS: Applies positional recoil, idle cycle and the Y offset
-function baseWeap:MDL_ApplyPos(dt)
+function baseWeap:MDL_ApplyPos()
 	if self.isLocal and not GetBool("game.thirdperson") then
 		-- add a nice shifting effect
 		local shiftedPos = TransformToLocalVec(
@@ -789,7 +772,7 @@ function baseWeap:MDL_ApplyPos(dt)
 		)
 
 		-- Add bob
-		shiftedPos = VecSub(shiftedPos, self:MDL_ApplyBob(dt))
+		shiftedPos = VecSub(shiftedPos, self:MDL_ApplyBob())
 
 		local idlePos = Vec(
 			math.sin(self.idleCycleTime*0.5) + math.cos(self.idleCycleTime*0.25),
@@ -805,21 +788,21 @@ function baseWeap:MDL_ApplyPos(dt)
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = self.recoilPos
 	end
 
-	self.idleCycleTime = self.idleCycleTime + dt
+	self.idleCycleTime = self.idleCycleTime + GLOBAL_DT
 
 	if self.timeWeaponIdle > GetTime() then
-		self.idleCycleScale = Lerp(self.idleCycleScale, 0.0, dt)
+		self.idleCycleScale = Lerp(self.idleCycleScale, 0.0, GLOBAL_DT)
 	else
-		self.idleCycleScale = Lerp(self.idleCycleScale, 1.0, dt)
+		self.idleCycleScale = Lerp(self.idleCycleScale, 1.0, GLOBAL_DT)
 	end
 end
 
-function baseWeap:MDL_ApplyAng(dt)
+function baseWeap:MDL_ApplyAng()
 	if VecLength(self.recoilAng) <= 0.000001 and VecLength(self.recoilAngVel) <= 0.000001 then
 		self.recoilAng 	  = Vec()
 		self.recoilAngVel = Vec()
 	else
-		self:MDL_DecayPunchAng(dt)
+		self:MDL_DecayPunchAng()
 	end
 
 	-- Apply bob and roll

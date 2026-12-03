@@ -26,7 +26,7 @@ function baseWeap:KF_ApplyAnimation(shapeIndex, offsetTransform)
     SetShapeLocalTransform(GetBodyShapes(GetToolBody(self.owner))[shapeIndex], shapeTransform)
 end
 
-function baseWeap:KF_Animate(dt)
+function baseWeap:KF_Animate()
     if self.animIndex == 0 then return end
 
     for shapeIndex, data in pairs(self.animFrameInfo) do
@@ -59,7 +59,7 @@ function baseWeap:KF_Animate(dt)
         end
     end
 
-    self.animFrameTime = self.animFrameTime + dt
+    self.animFrameTime = self.animFrameTime + GLOBAL_DT
 end
 
 function baseWeap:KF_NewFrame(keyFrame)
@@ -110,7 +110,7 @@ function baseWeap:KF_NewFrame(keyFrame)
     self:KF_ApplyAnimation(shapeIndex, Transform(pos, rot))
 end
 
-function baseWeap:KF_Advance(dt)
+function baseWeap:KF_Advance()
 	if self.animIndex == 0 then return end
 
 	local anim = self.anims[self.animIndex]

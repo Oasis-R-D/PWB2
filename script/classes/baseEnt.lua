@@ -282,7 +282,7 @@ function baseEnt:PHYS_GetLastTouchTrace()
     return 0,   -1,    -1,     Vec()
 end
 
-function baseEnt:PHYS_RunReal(dt)
+function baseEnt:PHYS_RunReal()
     if IsHandleValid(self.body) then -- fix client having no origin when server is deleted
         self.origin = GetBodyTransform(self.body).pos
     else return end
@@ -292,7 +292,7 @@ function baseEnt:PHYS_RunReal(dt)
     local vel = GetBodyVelocity(self.body)
 
     self:PHYS_QuerySettings()
-    local didHit, dist, shape, playerId, _, normal = QueryShot(self.origin, VecNormalize(vel), VecLength(vel) * dt + self.collideRadius, self.collideRadius, self.owner)
+    local didHit, dist, shape, playerId, _, normal = QueryShot(self.origin, VecNormalize(vel), VecLength(vel) * GLOBAL_DT + self.collideRadius, self.collideRadius, self.owner)
     if not didHit or shape == select(2, self:PHYS_GetLastTouchTrace()) or playerId == select(3, self:PHYS_GetLastTouchTrace()) then
         return
     end
@@ -304,24 +304,24 @@ function baseEnt:PHYS_RunReal(dt)
     self:touch()
 end
 
-function baseEnt:PHYS_RunFake(dt)
+function baseEnt:PHYS_RunFake()
     self.prevOrigin = VecCopy(self.origin)
 
     -- apply velocity
     for j = 1, 3 do
-        self.origin[j] = self.origin[j] + (self.velocity[j] * dt)
+        self.origin[j] = self.origin[j] + (self.velocity[j] * GLOBAL_DT)
     end
 
     if self.active then
         -- Ang vel ----------------------------------------------------
         for j = 1, 3 do
-            self.angles[j] = self.angles[j] + self.angleVel[j] * dt
+            self.angles[j] = self.angles[j] + self.angleVel[j] * GLOBAL_DT
         end
 
         -- Collision ----------------------------------------------------
         local betweenDir = VecNormalize(self.velocity)
-        local betweenLen = VecLength(self.velocity) * dt
-        local gravity = dt * GetGravity()[2] * self.gravityMult
+        local betweenLen = VecLength(self.velocity) * GLOBAL_DT
+        local gravity = GLOBAL_DT * GetGravity()[2] * self.gravityMult
 
         self:PHYS_QuerySettings()
         local hit, dist, shape, playerId, _, traceNormal = QueryShot(self.prevOrigin, betweenDir, betweenLen, self.collideRadius, self.owner)
@@ -350,7 +350,7 @@ function baseEnt:PHYS_RunFake(dt)
                 end
             end
 
-            if betweenLen / dt > 1 then
+            if betweenLen / GLOBAL_DT > 1 then
                 if self:hasFunc("touch") then
                     self.PHYS_GetLastTouchTrace = function()
                         return dist, shape > 0 and shape or -1, playerId > 0 and playerId or -1, traceNormal
@@ -420,7 +420,7 @@ end
 -- Main entity ticking
 --=========================================================================
 
-function baseEnt:Tick(dt)
+function baseEnt:Tick()
     local t = GetTime()
 
     -- Receive body from server
@@ -432,9 +432,9 @@ function baseEnt:Tick(dt)
     end
 
     if hasFlag(self.flags, FENT_FAKEPHYSICS) then
-        self:PHYS_RunFake(dt) -- works with bodies and sprites
+        self:PHYS_RunFake() -- works with bodies and sprites
     else
-        self:PHYS_RunReal(dt) -- only works with a body
+        self:PHYS_RunReal() -- only works with a body
     end
 
     -- sprites are only simulated on clients

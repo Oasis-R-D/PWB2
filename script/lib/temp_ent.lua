@@ -93,10 +93,7 @@ end
 local shellSFX_brass = 0
 local shellSFX_buck = 0
 
-function client.TENT_Update(
-    frametime,	-- Simulation time
-	cl_gravity)	-- True gravity on client
-
+function client.TENT_Update(cl_gravity)	-- True gravity on client
     for i, pTemp in pairs(pTempEnts) do
 		if (pTemp.die - GetTime()) < 0 then
 			Delete(pTemp.model)
@@ -106,19 +103,19 @@ function client.TENT_Update(
 
 			-- apply velocity
 			for j = 1, 3 do
-				pTemp.origin[j] = pTemp.origin[j] + (pTemp.velocity[j] * frametime)
+				pTemp.origin[j] = pTemp.origin[j] + (pTemp.velocity[j] * GLOBAL_DT)
 			end
 
 			if pTemp.active then
 				-- Ang vel ----------------------------------------------------
 				for j = 1, 3 do
-					pTemp.angles[j] = pTemp.angles[j] + pTemp.angleVel[j] * frametime
+					pTemp.angles[j] = pTemp.angles[j] + pTemp.angleVel[j] * GLOBAL_DT
 				end
 
 				-- Collision ----------------------------------------------------
 				local betweenDir = VecNormalize(pTemp.velocity)
-				local betweenLen = VecLength(pTemp.velocity) * frametime
-				local gravity = -frametime * cl_gravity
+				local betweenLen = VecLength(pTemp.velocity) * GLOBAL_DT
+				local gravity = -GLOBAL_DT * cl_gravity
 
 				QueryRequire("visible physical")
 				local hit, dist, traceNormal = QueryRaycast(pTemp.prevOrigin, betweenDir, betweenLen)
@@ -145,7 +142,7 @@ function client.TENT_Update(
 						end
 					end
 
-					if damp > 0 and betweenLen / frametime > 1 and pTemp.hitSound ~= FSFX_NONE then
+					if damp > 0 and betweenLen / GLOBAL_DT > 1 and pTemp.hitSound ~= FSFX_NONE then
 						if hasFlag(pTemp.hitSound, FSFX_BRASS) then
 							if shellSFX_brass == 0 then
 								shellSFX_brass = LoadSound("MOD/snd/base/bounce_brass0.ogg")

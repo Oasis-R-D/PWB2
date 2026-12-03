@@ -18,13 +18,13 @@ function client.VFX_DynLight(p, intensity, life, color, pos, attachment)
 
     attachment = attachment or false
 
-	-- retreives the f value where Lerp(1-f^dt) will reach 0.00001 after time t
+	-- retreives the f value where Lerp(1-f^GLOBAL_DT) will reach 0.00001 after time t
 	life = 0.00001 ^ (1.0 / life)
 
     table.insert(dynLights, {p, intensity, life, color, pos, attachment})
 end
 
-function client.VFX_DynLightDraw(dt)
+function client.VFX_DynLightDraw()
     for i, light in pairs(dynLights) do
         if light[6] ~= false then
             local toolTrans = GetToolLocationWorldTransform(light[6], light[1])
@@ -35,7 +35,7 @@ function client.VFX_DynLightDraw(dt)
             end
         end
 
-		local usePos = VecAdd(light[5], VecScale(GetPlayerVelocity(light[1]), dt))
+		local usePos = VecAdd(light[5], VecScale(GetPlayerVelocity(light[1]), GLOBAL_DT))
 		if light[6] == false then
 			usePos = light[5]
 		end
@@ -48,7 +48,7 @@ function client.VFX_DynLightDraw(dt)
 			light[2]
 		)
 
-		light[2] = Lerp(light[2] - dt, 0, 1 - light[3] ^ dt)
+		light[2] = Lerp(light[2] - GLOBAL_DT, 0, 1 - light[3] ^ GLOBAL_DT)
 		if light[2] <= 0 then
             table.remove(dynLights, i)
 		end
@@ -65,27 +65,27 @@ end
 local vecPunchAngle    = Vec(0,0,0)
 local vecPunchAngleVel = Vec(0,0,0)
 
-function client.PUNCH_Apply(dt)
+function client.PUNCH_Apply()
 	if VecLength(vecPunchAngle) <= 0.000001 and VecLength(vecPunchAngleVel) <= 0.000001 then
 		vecPunchAngle 	 = Vec(0,0,0)
 		vecPunchAngleVel = Vec(0,0,0)
 		return
 	end
 
-	client.PUNCH_Decay(dt)
+	client.PUNCH_Decay()
 
 	local t = Transform(Vec(), QuatEuler(vecPunchAngle[1], vecPunchAngle[2], vecPunchAngle[3]))
 	SetPlayerCameraOffsetTransform(t, true)
 end
 
-function client.PUNCH_Decay(dt)
-	vecPunchAngle = VecAdd(vecPunchAngle, VecScale(vecPunchAngleVel, dt))
-	local damping = math.max(1 - (9 * dt), 0)
+function client.PUNCH_Decay()
+	vecPunchAngle = VecAdd(vecPunchAngle, VecScale(vecPunchAngleVel, GLOBAL_DT))
+	local damping = math.max(1 - (9 * GLOBAL_DT), 0)
 
 	vecPunchAngleVel = VecScale(vecPunchAngleVel, damping)
 
 	-- torsional spring
-	local springForceMagnitude = math.min(65 * dt, 2.0)
+	local springForceMagnitude = math.min(65 * GLOBAL_DT, 2.0)
 	vecPunchAngleVel = VecSub(vecPunchAngleVel, VecScale(vecPunchAngle, springForceMagnitude))
 
 	-- don't wrap around
@@ -180,14 +180,14 @@ local FOV_cur = nil
 local FOV_mult = 1
 local FOV_changeTime = 0.001 ^ (1.0 / 0.25 --[[TIME TO TRANSITION]])
 
-function client.FOV_Apply(dt)
+function client.FOV_Apply()
 	local baseFOV = GetFloat("options.gfx.fov")
 	if not FOV_cur then FOV_cur = baseFOV end
 
 	-- Compatibility with other mods
 	if FOV_cur == baseFOV and FOV_mult == 1 then return end
 
-	FOV_cur = Lerp(FOV_cur, baseFOV*FOV_mult, 1 - FOV_changeTime ^ dt)
+	FOV_cur = Lerp(FOV_cur, baseFOV*FOV_mult, 1 - FOV_changeTime ^ GLOBAL_DT)
 	FOV_cur = math.ceil(FOV_cur*100)/100
 
 	SetCameraFov(FOV_cur)
@@ -209,11 +209,11 @@ end
 
 local playerRecoil = {}
 
-function AIM_RecoilTick(dt)
+function AIM_RecoilTick()
 	for p in Players() do
 		local len = VecLength(playerRecoil[p])
 		if len > 0 then
-			len = len - ((10.0 + len * 0.5) * dt)
+			len = len - ((10.0 + len * 0.5) * GLOBAL_DT)
 			len = math.max(len, 0.0)
 			playerRecoil[p] = VecScale(VecNormalize(playerRecoil[p]), len)
 		end
