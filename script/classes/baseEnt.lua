@@ -209,14 +209,7 @@ function baseEnt:MDL_SET_SV(XML, index, allowStatic, jointExisting, overrideTran
     end
 
     if XML ~= 0 and XML then
-        local prefix = 'RAW:' .. GetString(string.format('mods.available.%s.path', self.modID)) .. '/'
-        if string.sub(XML, 1, 7) ~= 'models/' then
-			prefix = ''
-		end
-
-        DebugPrint(prefix .. XML)
-
-        local TDent = Spawn(prefix .. XML, overrideTransform and overrideTransform or Transform(self.origin), allowStatic, jointExisting)
+        local TDent = Spawn(XML, overrideTransform and overrideTransform or Transform(self.origin), allowStatic, jointExisting)
         self.body = TDent[index]
 
         SetTag(self.body, "entIndex" .. CurEntSlot)
@@ -235,14 +228,7 @@ function baseEnt:MDL_SET(XML, index, allowStatic, jointExisting, overrideTransfo
     end
 
     if XML ~= 0 and XML then
-        local prefix = 'RAW:' .. GetString(string.format('mods.available.%s.path', self.modID)) .. '/'
-        if string.sub(XML, 1, 7) ~= 'models/' then
-			prefix = ''
-		end
-
-        DebugPrint(prefix .. XML)
-
-        local TDent = Spawn(prefix .. XML, overrideTransform and overrideTransform or Transform(self.origin), allowStatic, jointExisting)
+        local TDent = Spawn(XML, overrideTransform and overrideTransform or Transform(self.origin), allowStatic, jointExisting)
         self.body = TDent[index]
     end
 end
