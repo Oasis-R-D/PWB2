@@ -17,39 +17,39 @@ Making a pack is pretty simple, you just need the proper file structure, a commo
 
 Folder names are hardcoded to properly load the files, only name it differently if allowed 
 
-MOD FOLDER
-{
-  main.lua (from base tool pack [TO-DO: add the file to PWB2 github])
-  script
-  {
-    PWB2_Definitions.lua (from base tool pack [TO-DO: add the file to PWB2 github])
-    wpns
+    MOD FOLDER
     {
-      anims (can be named anything)
+      main.lua (from base tool pack [TO-DO: add the file to PWB2 github])
+      script
       {
-        TOOL KEYFRAME ANIMATIONS HERE (can be anywhere in wpns/)
-      }
+        PWB2_Definitions.lua (from base tool pack [TO-DO: add the file to PWB2 github])
+        wpns
+        {
+          anims (can be named anything)
+          {
+            TOOL KEYFRAME ANIMATIONS HERE (can be anywhere in wpns/)
+          }
 
-      TOOL LUA FILES HERE (or subfolder)
+          TOOL LUA FILES HERE (or subfolder)
+        }
+        ents
+        {
+          ENTITY LUA FILES HERE (or subfolder)
+        }
+      }
+      snd
+      {
+        SOUND FILES HERE (or subfolder)
+      }
+      models
+      {
+        VOX FILES HERE (can be anywhere)
+        xml
+        {
+          XML FILES HERE (or subfolder)
+        }
+      }
     }
-    ents
-    {
-      ENTITY LUA FILES HERE (or subfolder)
-    }
-  }
-  snd
-  {
-    SOUND FILES HERE (or subfolder)
-  }
-  models
-  {
-    VOX FILES HERE (can be anywhere)
-    xml
-    {
-      XML FILES HERE (or subfolder)
-    }
-  }
-}
 
 now that the mod is structured, you can declare tool, entity and other needed Lua files to the base by using PWB2_Definitions.lua. Documentation on adding files to PWB2_Definitions.lua can be found inside the file.
 
