@@ -200,9 +200,10 @@ function baseWeap:muzzleFlash(transform, size, color)
 	DrawSprite(baseWeap.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
 
 	-- Extrude
+	local multiplier = self.isLocal and 0.5 or 0.25
 	for i = 1, 2 do
 		size = size * 0.5
-		t.pos = VecAdd(t.pos, VecScale(forward, size * 0.5))
+		t.pos = VecAdd(t.pos, VecScale(forward, size * multiplier))
 		t.rot = QuatRotateQuat(t.rot, QuatEuler(0,0,GetRandomFloat(-60, 60)))
 		DrawSprite(baseWeap.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
 	end
@@ -249,6 +250,8 @@ function baseWeap:WeaponIdle()		  		   	end -- called when no buttons pressed
 -- These are ran on client only but if they're true, server isn't called												
 function baseWeap:SV_DontFireCond() 	return false end
 function baseWeap:SV_DontFireAltCond()  return true  end -- don't check by default
+
+function baseWeap:MDL_CustomAnimate() end -- client tick function only ran when weapon is equipped
 
 -- Called when the player dies or the player leaves
 -- (in which case completely will be true)
@@ -628,6 +631,8 @@ function baseWeap:MDL_Animate()
 
 	self:MDL_DecayPunchPos()
 
+	self:MDL_CustomAnimate()
+
 	self:MDL_CallAnimator()
 end
 
@@ -789,7 +794,7 @@ function baseWeap:MDL_ApplyPos()
 			0
 		)
 
-		idlePos = VecScale(VecSub(VecScale(idlePos, 0.01), Vec(0.01, 0.01, 0)), self.idleCycleScale)
+		idlePos = VecScale(VecSub(VecScale(idlePos, 0.02), Vec(0.02, 0.02, 0)), self.idleCycleScale)
 
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = VecSub(VecAdd(self.recoilPos, idlePos), shiftedPos)
 	else

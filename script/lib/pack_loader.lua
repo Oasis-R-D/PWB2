@@ -121,7 +121,7 @@ function loadPWB2File(path, group_type, modID)
                 prefix = "MODID_"
 
                 for k, v in pairs(_G) do
-                    if type(k) == "string" and type(v) == "string" and #string < #prefix and string.sub(k, 1, #prefix) == prefix then
+                    if type(k) == "string" and type(v) == "string" and #v < #prefix and string.sub(k, 1, #prefix) == prefix then
                         _G[k] = modID
                     end
                 end
