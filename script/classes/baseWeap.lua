@@ -620,8 +620,10 @@ end
 
 -- Applies model poses, recoil, idle and angular offsets
 function baseWeap:MDL_Animate()
+	self:MDL_ApplyPos()
+	
 	if self.isLocal then
-		self:MDL_ApplyPos()
+		
 		self:MDL_ApplyAng()
 
 		self:KF_Animate()
@@ -798,7 +800,7 @@ function baseWeap:MDL_ApplyPos()
 
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = VecSub(VecAdd(self.recoilPos, idlePos), shiftedPos)
 	else
-		-- PWB_ANIMATOR already has it's own shifting and idle effect
+		-- PWB_ANIMATOR already has it's own shifting, idle uneeded
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = self.recoilPos
 	end
 
