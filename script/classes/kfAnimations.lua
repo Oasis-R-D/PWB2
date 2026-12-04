@@ -13,7 +13,7 @@ local function ExtractValues(data)
     }
 end
 
-function baseWeap:KF_ApplyAnimation(shapeIndex, offsetTransform)
+function baseWeap:KF_ApplyAnimation(shapeIndex, offsetTransform, parent)
     local shapeTransform = TransformCopy(self.shapeTransforms[shapeIndex])
 
     -- Rotate around pivot
@@ -56,7 +56,7 @@ function baseWeap:KF_Animate()
                 QuatRotateQuat(self.armTransforms[shapeIndex].rot, rot)
             )
         else
-            self:KF_ApplyAnimation(shapeIndex, offsetTransform)
+            self:KF_ApplyAnimation(shapeIndex, offsetTransform, data.parent)
         end
     end
 
@@ -108,7 +108,7 @@ function baseWeap:KF_NewFrame(keyFrame)
         )
     end
 
-    self:KF_ApplyAnimation(shapeIndex, Transform(pos, rot))
+    self:KF_ApplyAnimation(shapeIndex, Transform(pos, rot), parent)
 end
 
 function baseWeap:KF_Advance()
