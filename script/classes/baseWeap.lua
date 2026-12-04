@@ -623,11 +623,20 @@ function baseWeap:MDL_Animate()
 	self:MDL_ApplyPos()
 	
 	if self.isLocal then
-		
 		self:MDL_ApplyAng()
 
 		self:KF_Animate()
 	else
+		local viewpoint = GetCameraTransform(GetLocalPlayer())
+		local forward = TransformToParentVec(viewpoint, Vec(0,0,-1))
+		local toOwner = VecSub(GetPlayerPos(self.owner), viewpoint.pos)
+		local dot = VecDot(forward, toOwner)
+
+		-- Show model recoil but only if they are possibly in the player's view
+		if dot > 0 then -- in front of the local player
+			self:MDL_ApplyAng()
+		end
+
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = self.recoilPos
 	end
 
