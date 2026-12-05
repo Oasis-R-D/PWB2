@@ -18,10 +18,12 @@ function server.SpawnFireHook(pos, chance)
 	end
 end
 
-function PlayFireSound(snd, pos, vol)
+function PlayFireSound(snd, pos, vol, modulation)
 	vol = vol or 1
+	modulation = modulation or 0
+
 	StopSound(snd)
-	PlaySound(snd, pos, vol)
+	PlaySound(snd, pos, vol, true, 1+GetRandomFloat(-modulation, modulation))
 end
 
 ----------------------------------------------------------------------------------------------

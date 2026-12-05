@@ -22,6 +22,10 @@ function LoadSoundExternal(modID, path, nominalDistance)
     return LoadSound('RAW:' .. GetString(string.format('mods.available.%s.path', modID)) .. '/' .. path, nominalDistance)
 end
 
+function LoadSpriteExternal(modID, path)
+    return LoadSprite('RAW:' .. GetString(string.format('mods.available.%s.path', modID)) .. '/' .. path)
+end
+
 function LoadXML_External(file, modID)
 	local fileNew = string.gsub(file, 'MOD/', 'RAW:' .. GetString(string.format('mods.available.%s.path', modID)) .. '/')
 	return fileNew

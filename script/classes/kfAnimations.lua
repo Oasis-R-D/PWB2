@@ -9,7 +9,7 @@ local function ExtractValues(data)
     return {
         pos = VecCopy(data[2]),
         rot = QuatCopy(data[3]),
-        parent = data[4]
+        parent = data[4] and data[4] or 0
     }
 end
 
@@ -117,7 +117,7 @@ function baseWeap:KF_Advance()
 	local anim = self.anims[self.animIndex]
 
     repeat
-        if anim[self.animFrame] == 0 --[[or not anim[self.animFrame]] then
+        if anim[self.animFrame] == 0 or not anim[self.animFrame] then
             self.animFrame = self.animFrame + 1
             break
         end
@@ -135,7 +135,7 @@ function baseWeap:KF_Advance()
 
         local i = self.animFrame
         repeat -- steal next frame's data
-            if anim[i] == 0 --[[or not anim[i]] then
+            if anim[i] == 0 or not anim[i] then
                 break
             end
 

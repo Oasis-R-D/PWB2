@@ -157,7 +157,11 @@ function baseWeap:init_sv(wpnSlot)
 	FREE(self.Sounds)
 	FREE(self.tickPlayer_cl)
 end
-
+-- What sprite to use, override muzzleFlash (or make your own func) if you want totally custom effects
+-- Use LoadSpriteExternal(self.modID, path) to load modded sprites
+function baseWeap:GetMuzzleFlashSprite()
+	baseWeap.flashSPR = LoadSprite("gfx/glare.png")
+end
 function baseWeap:init_cl(wpnSlot)
 	PrecacheSFX(self)
 
@@ -167,6 +171,12 @@ function baseWeap:init_cl(wpnSlot)
 	FREE(self.init_cl)
 	FREE(self.Sounds)
 	FREE(self.tickPlayer_sv)
+
+	if self.GetMuzzleFlashSprite then
+		self.GetMuzzleFlashSprite(self) -- Load this classes sprite
+	elseif not self.flashSPR then
+		baseWeap:GetMuzzleFlashSprite() -- Load the default one
+	end
 end
 
 -- Called on player join, after their weapons are set up
@@ -182,11 +192,10 @@ end
 -- Override these if you need to have custom VFX or SFX for a weapon
 --=========================================================================
 
+
+
 function baseWeap:muzzleFlash(transform, size, color)
 	color = color or Vec(1, 1, 1)
-
-	-- Create the flashSPR variable to hold the sprite
-	if not baseWeap.flashSPR then baseWeap.flashSPR = LoadSprite("gfx/glare.png") end
 
 	if self.isLocal then
 		transform.pos = VecAdd(transform.pos, VecScale(GetPlayerVelocity(), GLOBAL_DT))
@@ -197,7 +206,7 @@ function baseWeap:muzzleFlash(transform, size, color)
 
 	t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,GetRandomFloat(-15, 15)))
 
-	DrawSprite(baseWeap.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
+	DrawSprite(self.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
 
 	-- Extrude
 	local multiplier = self.isLocal and 0.5 or 0.25
@@ -205,7 +214,7 @@ function baseWeap:muzzleFlash(transform, size, color)
 		size = size * 0.5
 		t.pos = VecAdd(t.pos, VecScale(forward, size * multiplier))
 		t.rot = QuatRotateQuat(t.rot, QuatEuler(0,0,GetRandomFloat(-60, 60)))
-		DrawSprite(baseWeap.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
+		DrawSprite(self.flashSPR, t, size, size, color[1], color[2], color[3], 1.0, true, true, true)
 	end
 end
 

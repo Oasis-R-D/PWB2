@@ -108,6 +108,9 @@ function client.PUNCH_VecSetAngle(punch)
 	vecPunchAngle = punch
 end
 
+-- MODEL_PUNCHANGRESET: Resets screenpunch
+-- Positive tolerance: Don't reset if screenpunch is above this length
+-- Negative tolerance: Don't reset if screenpunch is below the absolute value of this length
 function client.PUNCH_Reset(tolerance)
 	tolerance = tolerance or 0
 	if tolerance ~= 0 then
