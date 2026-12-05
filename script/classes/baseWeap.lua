@@ -629,23 +629,12 @@ end
 
 -- Applies model poses, recoil, idle and angular offsets
 function baseWeap:MDL_Animate()
-	self:MDL_ApplyPos()
-	
 	if self.isLocal then
+		self:MDL_ApplyPos()
 		self:MDL_ApplyAng()
 
 		self:KF_Animate()
 	else
-		local viewpoint = GetCameraTransform(GetLocalPlayer())
-		local forward = TransformToParentVec(viewpoint, Vec(0,0,-1))
-		local toOwner = VecSub(GetPlayerPos(self.owner), viewpoint.pos)
-		local dot = VecDot(forward, toOwner)
-
-		-- Show model recoil but only if they are possibly in the player's view
-		if dot > 0 then -- in front of the local player
-			self:MDL_ApplyAng()
-		end
-
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = self.recoilPos
 	end
 
@@ -798,7 +787,7 @@ end
 
 -- MODEL_APPLYPOS: Applies positional recoil, idle cycle and the Y offset
 function baseWeap:MDL_ApplyPos()
-	if self.isLocal and not GetBool("game.thirdperson") then
+	if not GetBool("game.thirdperson") then
 		-- add a nice shifting effect
 		local shiftedPos = TransformToLocalVec(
 			GetBodyTransform(GetToolBody(self.owner)),
@@ -817,9 +806,6 @@ function baseWeap:MDL_ApplyPos()
 		idlePos = VecScale(VecSub(VecScale(idlePos, 0.02), Vec(0.02, 0.02, 0)), self.idleCycleScale)
 
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = VecSub(VecAdd(self.recoilPos, idlePos), shiftedPos)
-	else
-		-- PWB_ANIMATOR already has it's own shifting, idle uneeded
-		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = self.recoilPos
 	end
 
 	self.idleCycleTime = self.idleCycleTime + GLOBAL_DT
