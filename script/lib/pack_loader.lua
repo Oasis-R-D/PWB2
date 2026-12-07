@@ -37,53 +37,56 @@ local TYPE_ENTITY = 2
 
 PWB_BASEWEAPEXTENSIONS = {}
 
+-- Separate this to remove unreadable nesting
+function initPWB2Mod(modID)
+    local mod_active = GetBool(string.format('mods.available.%s.active', modID))
+    if not mod_active then return end
+
+    local mod_root = GetString(string.format('mods.available.%s.path', modID))
+    local mod_PWB2root = mod_root .. '/script/PWB2_Definitions.lua'
+
+    local unloadedDefs = loadfile(mod_PWB2root)
+    if not unloadedDefs then return end
+
+    local loadedDefs = pcall(chunk)
+    if not loadedDefs then return end
+
+    local ok_defs, definitions = pcall(GetModDefinitions())
+    if not ok_defs then return end
+
+    FREE(GetModDefinitions) -- free it for next mod
+
+    -- go through the addons files and load weapons, entities and utils
+    loadPWB2DefinitionsGroup(mod_root .. "/script/",      modID, definitions.util,     TYPE_NONE)
+
+    for j=1, #definitions.ticks do
+        PWB_ADDONTICKSAMOUNT = PWB_ADDONTICKSAMOUNT + 1
+        table.insert(PWB_ADDONTICKS, definitions.ticks[j])
+    end
+
+    for j=1, #definitions.updates do
+        PWB_ADDONUPDSAMOUNT = PWB_ADDONUPDSAMOUNT + 1
+        table.insert(PWB_ADDONUPDS, definitions.updates[j])
+    end
+
+    loadPWB2DefinitionsGroup(mod_root .. "/script/wpns/", modID, definitions.wpns,     TYPE_WEAPON)
+    loadPWB2DefinitionsGroup(mod_root .. "/script/wpns/", modID, definitions.wpnUtil,  TYPE_NONE)
+    loadPWB2DefinitionsGroup(mod_root .. "/script/ents/", modID, definitions.ents,     TYPE_ENTITY)
+
+    for j=1, #definitions.wpnExtension do
+        local extensionChunk = loadfile(mod_root .. "/script/" .. definitions.wpnExtension[j] .. ".lua")
+        if extensionChunk then
+            table.insert(PWB_BASEWEAPEXTENSIONS, extensionChunk)
+        end
+    end
+end
+
 function initPWB2Mods()
 	local modIDs = ListKeys("mods.available")
 
     for i=1, #modIDs do
-        local modID = modIDs[i]
-
-        local mod_active = GetBool(string.format('mods.available.%s.active', modID))
-        if mod_active then
-            local mod_root = GetString(string.format('mods.available.%s.path', modID))
-            local mod_PWB2root = mod_root .. '/script/PWB2_Definitions.lua'
-
-            local chunk = loadfile(mod_PWB2root)
-            if chunk then
-                local ok = pcall(chunk)
-
-                if ok then
-                    local definitions = GetModDefinitions()
-                    GetModDefinitions = nil -- free it for next mod
-
-                    -- go through the addons files and load weapons, entitys and utils
-                    loadPWB2DefinitionsGroup(mod_root .. "/script/",      modID, definitions.util,     TYPE_NONE)
-
-                    for j=1, #definitions.ticks do
-                        PWB_ADDONTICKSAMOUNT = PWB_ADDONTICKSAMOUNT + 1
-                        table.insert(PWB_ADDONTICKS, definitions.ticks[j])
-                    end
-
-                    for j=1, #definitions.updates do
-                        PWB_ADDONUPDSAMOUNT = PWB_ADDONUPDSAMOUNT + 1
-                        table.insert(PWB_ADDONUPDS, definitions.updates[j])
-                    end
-
-                    loadPWB2DefinitionsGroup(mod_root .. "/script/wpns/", modID, definitions.wpns,     TYPE_WEAPON)
-                    loadPWB2DefinitionsGroup(mod_root .. "/script/wpns/", modID, definitions.wpnUtil,  TYPE_NONE)
-                    loadPWB2DefinitionsGroup(mod_root .. "/script/ents/", modID, definitions.ents,     TYPE_ENTITY)
-
-                    for j=1, #definitions.wpnExtension do
-                        local extensionChunk = loadfile(mod_root .. "/script/" .. definitions.wpnExtension[j] .. ".lua")
-                        if extensionChunk then
-                            table.insert(PWB_BASEWEAPEXTENSIONS, extensionChunk)
-                        end
-                    end
-
-                end
-            end
-        end
-	end
+        initPWB2Mod(modIDs[i])
+    end
 end
 
 function initBaseWeapExtensions()
@@ -105,41 +108,39 @@ function loadPWB2DefinitionsGroup(path, modID, group, group_type)
 end
 
 function loadPWB2File(path, group_type, modID)
-    local chunk, error_message = loadfile(path .. ".lua")
+    local unloadedFile, error_message = loadfile(path .. ".lua")
+    if not unLoadedFile then error(error_message) return end
 
-    if chunk then
-        local env = setmetatable({}, {__index = _G, __newindex = _G})
+    local env = setmetatable({}, {__index = _G, __newindex = _G})
 
-        setfenv(chunk, env)
-        local ok = pcall(chunk)
+    setfenv(unLoadedFile, env)
+    local FileLoaded = pcall(unLoadedFile)
+    if not FileLoaded then return end
 
-        if ok then
-            -- Give the assigned modID
+    -- Pass modID to classes and variables
 
-            local prefix = nil
-            if group_type == TYPE_WEAPON then
-                prefix = "C_"
-            elseif group_type == TYPE_ENTITY then
-                prefix = "E_"
-            else
-                prefix = "MODID_"
+    local prefix = nil
+    if group_type == TYPE_WEAPON then
+        prefix = "C_"
+    elseif group_type == TYPE_ENTITY then
+        prefix = "E_"
+    else
+        prefix = "MODID_"
 
-                for k, v in pairs(_G) do
-                    if type(k) == "string" and type(v) == "string" and #v < #prefix and string.sub(k, 1, #prefix) == prefix then
-                        _G[k] = modID
-                    end
-                end
-            end
-
-            for k, v in pairs(_G) do
-                if type(k) == "string" and type(v) == "table" and string.sub(k, 1, #prefix) == prefix then
-                    if type(v.modID) ~= "string" then
-                        v.modID = modID
-                    end
-                end
+        for k, v in pairs(_G) do
+            if type(k) == "string" and type(v) == "string" and #v < #prefix and string.sub(k, 1, #prefix) == prefix then
+                _G[k] = modID
             end
         end
-    else
-        error(error_message)
+
+        return
+    end
+
+    for k, v in pairs(_G) do
+        if type(k) == "string" and type(v) == "table" and string.sub(k, 1, #prefix) == prefix then
+            if type(v.modID) ~= "string" then
+                v.modID = modID
+            end
+        end
     end
 end
