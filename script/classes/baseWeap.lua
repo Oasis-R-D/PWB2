@@ -338,11 +338,11 @@ function baseWeap:tickPlayer_cl()
     end
 
 	local empty_prim = (self.ammoLoaded == 0 or (self.ammoLoadedMax == WEAPON_NOCLIP and 0 == self.ammoTotal)) or self:SV_DontFireCond()
-	if not fireKeyDown or altfireKeyDown or empty_prim or self.ammoLoaded == 0 then
+	if not fireKeyDown or altfireKeyDown or empty_prim then
 		self.lastShotInHoldTime = 0.0
 
 		if self.isLocal and self.inPrimary == true then
-			self.inPrimary = false
+			self:SetPrimaryFiring(false)
 
 			-- update server ASAP! Otherwise will cause desync if you press both at the same time
 			if not hasFlags_OR(self.flags, FWPN_SV_CALLONCE_PRIM, FWPN_CLICK_PRIM) or hasFlag(self.flags, FWPN_SV_CALLONCE_SEC) then
@@ -352,18 +352,16 @@ function baseWeap:tickPlayer_cl()
 	end
 
 	-- TO-DO: this probably breaks if FWPN_SV_CALLONCE_PRIM is true and you press both at once
+	-- TO-DO: REDO THIS. Incredibly unintuitive with secondaries that use main clip (when callonce secondary is off)
 	local empty_sec = not self:hasFunc("SecondaryAttack") or (self.ammoAltLoadedMax ~= WEAPON_NOCLIP and self.ammoAltTotal == 0) or (self.ammoAltLoadedMax == WEAPON_NOCLIP and empty_prim) or self:SV_DontFireAltCond()
 	if self.isLocal and self.inSecondary == true then
 		-- enforce order
-		self.inPrimary = false
+		self:SetPrimaryFiring(false)
 
 		self.lastShotInHoldTime = 0.0
 
 		if not altfireKeyDown or empty_sec then
-			self.inSecondary = false
-			if not hasFlags_OR(self.flags, FWPN_SV_CALLONCE_SEC, FWPN_CLICK_SEC) then
-				self:ServerWpnCall("SV_StopAltFire")
-			end
+			self:SetSecondaryFiring(false)
 		end
 	end
 
@@ -453,10 +451,7 @@ function baseWeap:BasePrimaryAttack(empty)
 		self.firedOnEmpty = true
 	elseif self.isLocal then
 		if self.inPrimary == false then
-			self.inPrimary = true
-			if not hasFlag(self.flags, FWPN_SV_CALLONCE_PRIM) then
-				self:ServerWpnCall("SV_StartFire")
-			end
+			self:SetPrimaryFiring(true)
 		end
 	end
 
@@ -468,10 +463,7 @@ function baseWeap:BaseSecondaryAttack(empty)
 		self.firedOnEmpty = true
 	elseif self.isLocal then
 		if self.inSecondary == false then
-			self.inSecondary = true
-			if not hasFlag(self.flags, FWPN_SV_CALLONCE_SEC) then
-				self:ServerWpnCall("SV_StartAltFire")
-			end
+			self:SetSecondaryFiring(true)
 		end
 	end
 
@@ -582,7 +574,7 @@ function baseWeap:DrawHUD()
 		UiPop()
 	end
 
-	if self.ammoAltLoadedMax ~= 0 and self.inReload == false then -- has altfire
+	if self.ammoAltLoadedMax > 0 and self.inReload == false then -- has altfire
 		UiPush()
 			UiFont("bold.ttf", 32)
 			UiAlign("center middle")
@@ -806,6 +798,8 @@ function baseWeap:MDL_ApplyPos()
 		idlePos = VecScale(VecSub(VecScale(idlePos, 0.02), Vec(0.02, 0.02, 0)), self.idleCycleScale)
 
 		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = VecSub(VecAdd(self.recoilPos, idlePos), shiftedPos)
+	else
+		client.PWB_ANIMATOR[self.owner].offsetTransform.pos = self.recoilPos
 	end
 
 	self.idleCycleTime = self.idleCycleTime + GLOBAL_DT
@@ -838,6 +832,36 @@ end
 --	NETWORKING
 --	Used to servercall to a player's weapon
 --=========================================================================
+
+function baseWeap:SetPrimaryFiring(state)
+    if self.inPrimary == state then return end
+	if hasFlag(self.flags, FWPN_SV_CALLONCE_PRIM) then return end
+
+    self.inPrimary = state
+
+    if not self.isLocal then return end
+
+    if state then
+        self:ServerWpnCall("SV_StartFire")
+    else
+        self:ServerWpnCall("SV_StopFire")
+    end
+end
+
+function baseWeap:SetSecondaryFiring(state)
+    if self.inSecondary == state then return end
+	if hasFlag(self.flags, FWPN_SV_CALLONCE_SEC) then return end
+
+    self.inSecondary = state
+
+    if not self.isLocal then return end
+
+    if state then
+        self:ServerWpnCall("SV_StartAltFire")
+    else
+        self:ServerWpnCall("SV_StopAltFire")
+    end
+end
 
 if server then
 	function baseWeap:SV_StartFire() self.inPrimary = true end
