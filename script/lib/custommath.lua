@@ -4,10 +4,12 @@
 -- SHIFTS
 ----------------------------------------------------------------------------------------------
 
-local function leftShift(bits) return 2 ^ bits
+local function leftShift(bits) 
+    return 2 ^ bits
 end
 
-local function rightShift(bits) return math.floor(1 / (2 ^ bits))
+local function rightShift(bits) 
+return math.floor(1 / (2 ^ bits))
 end
 
 ----------------------------------------------------------------------------------------------
@@ -25,16 +27,20 @@ WEAPON_NOCLIP    = -1
 -- unless you want to overwrite the pre-existing flags.
 FWPN_NONE = 0
 
-FWPN_CLICK_PRIM = leftShift(0) -- Weapon needs clicked to fire, no holding
-FWPN_CLICK_SEC  = leftShift(1) -- Weapon needs clicked to fire, no holding
+-- Weapon needs clicked to fire, no holding
+FWPN_CLICK_PRIM = leftShift(0)
+FWPN_CLICK_SEC  = leftShift(1)
+
 FWPN_NOHUD      = leftShift(2) -- Don't draw HUD
 
-FWPN_SV_CALLONCE_PRIM = leftShift(3) -- Does 1 servercall every fire instead of 1 on start and stop
-FWPN_SV_CALLONCE_SEC  = leftShift(4) -- Does 1 servercall every secondary fire instead of 1 on start and stop
-                                     -- Use these if the weapons fire rate is really slow or has flag FWPN_NEEDSCLICKED
+-- Does 1 servercall every fire instead of 1 on start and stop
+-- Use these if the weapons fire rate is really slow or has flag FWPN_NEEDSCLICKED
+-- (ENABLES MANUAL NETWORKING [must serverCall from local client on fire]) 
+FWPN_SV_CALLONCE_PRIM = leftShift(3)
+FWPN_SV_CALLONCE_SEC  = leftShift(4)
 
-FWPN_NOAUTORELOAD    = leftShift(5) -- Don't automatically start reloading weapon on empty
-FWPN_NOALTACTIONPOSE = leftShift(6) -- Don't automatically do the action animation when holding grab
+FWPN_NOAUTORELOAD    = leftShift(5) -- Don't start reloading weapon on empty
+FWPN_NOALTACTIONPOSE = leftShift(6) -- Don't do the action pose when pressing altfire
 
 -- TEMP ENT IMPACT SFX
 FSFX_NONE  = 0
