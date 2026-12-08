@@ -48,10 +48,10 @@ function initPWB2Mod(modID)
     local unloadedDefs = loadfile(mod_PWB2root)
     if not unloadedDefs then return end
 
-    local loadedDefs = pcall(chunk)
+    local loadedDefs = pcall(unloadedDefs)
     if not loadedDefs then return end
 
-    local ok_defs, definitions = pcall(GetModDefinitions())
+    local ok_defs, definitions = pcall(GetModDefinitions)
     if not ok_defs then return end
 
     FREE(GetModDefinitions) -- free it for next mod
@@ -109,12 +109,12 @@ end
 
 function loadPWB2File(path, group_type, modID)
     local unloadedFile, error_message = loadfile(path .. ".lua")
-    if not unLoadedFile then error(error_message) return end
+    if not unloadedFile then error(error_message) return end
 
     local env = setmetatable({}, {__index = _G, __newindex = _G})
 
-    setfenv(unLoadedFile, env)
-    local FileLoaded = pcall(unLoadedFile)
+    setfenv(unloadedFile, env)
+    local FileLoaded = pcall(unloadedFile)
     if not FileLoaded then return end
 
     -- Pass modID to classes and variables

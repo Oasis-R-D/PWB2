@@ -256,9 +256,10 @@ function baseWeap:WeaponIdle()		  		   	end -- called when no buttons pressed
 
 -- Override these if the weapon has extra conditions needed for firing
 -- I.E. Weapon uses multiple rounds in the mag per fire
--- These are ran on client only but if they're true, server isn't called												
+-- These are ran on client only but if they're true, server isn't called
+-- These are unneeded if using CALLONCE flags												
 function baseWeap:SV_DontFireCond() 	return false end
-function baseWeap:SV_DontFireAltCond()  return true  end -- don't check by default
+function baseWeap:SV_DontFireAltCond()  return false end
 
 function baseWeap:MDL_CustomAnimate() end -- client tick function only ran when weapon is equipped
 
