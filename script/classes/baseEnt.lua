@@ -335,10 +335,12 @@ function baseEnt:PHYS_RunFake()
             -- Pull out
             self.origin = VecAdd(self.origin, VecScale(traceNormal, self.collideRadius))
 
+            local shouldBounce = not hasFlag(self.flags, FENT_DONTBOUNCE)
+
             -- Damp velocity
             damp = self.bounceFactor
             damp = damp * 0.5
-            if traceNormal[2] > 0.9 then -- Hit floor?
+            if shouldBounce and traceNormal[2] > 0.9 then -- Hit floor?
                 -- TO-DO: only works with normal gravity!!
                 -- Also the range needs tweaked per collideRadius. Fix?
                 if self.velocity[2] <= 0 and self.velocity[2] > -2 then
@@ -361,7 +363,7 @@ function baseEnt:PHYS_RunFake()
             end
 
             -- Reflect velocity
-            if damp ~= 0 then
+            if shouldBounce and damp ~= 0 then
                 proj = VecDot(self.velocity, traceNormal)
                 self.velocity = VecAdd(self.velocity, VecScale(traceNormal, -proj * 2))
 
@@ -421,8 +423,6 @@ end
 --=========================================================================
 
 function baseEnt:Tick()
-    local t = GetTime()
-
     -- Receive body from server
     if self.body == -2 then
         local body = FindBody("entIndex" .. CurEntSlot, true)
@@ -453,7 +453,7 @@ function baseEnt:Tick()
         DrawSprite(self.drawnSPR, spriteTrans, self.spriteScale, self.spriteScale, 1.0, 1.0, 1.0, 1.0, true, true, true)
     end
 
-    if self.nextThink <= t then
+    if self.nextThink <= GetTime() then
         self.nextThink = math.huge
         self:think()
     end

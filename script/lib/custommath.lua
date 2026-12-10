@@ -50,6 +50,7 @@ FSFX_SHTGN = leftShift(1)
 -- ENT FLAGS
 FENT_NONE        = 0
 FENT_FAKEPHYSICS = leftShift(0) -- Use GoldSRC physics instead of TD. Can be changed at any time (must give model physical tag!)
+FENT_DONTBOUNCE = leftShift(1) -- always tries to go straight (ONLY WORKS ON FAKE PHYSICS)
 ----------------------------------------------------------------------------------------------
 -- hacky bit operators (ONLY TAKES POWER OF 2! [otherwise these'd be very expensive])
 ----------------------------------------------------------------------------------------------

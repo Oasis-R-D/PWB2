@@ -114,8 +114,8 @@ function loadPWB2File(path, group_type, modID)
     local env = setmetatable({}, {__index = _G, __newindex = _G})
 
     setfenv(unloadedFile, env)
-    local FileLoaded = pcall(unloadedFile)
-    if not FileLoaded then return end
+    local FileLoaded, error_message2 = pcall(unloadedFile)
+    if not FileLoaded then error(error_message2) return end
 
     -- Pass modID to classes and variables
 

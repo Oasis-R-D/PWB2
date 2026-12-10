@@ -1,3 +1,4 @@
+-- TO-DO: at the end of blank frames, you must have multiple moving parts defined or it doesn't work (fix)
 function Anim(...)
     local keyFrames = {...}
     table.insert(keyFrames, 0) -- terminator value
@@ -14,8 +15,12 @@ local function ExtractValues(data)
 end
 
 function baseWeap:KF_ApplyAnimation(shapeIndex, offsetTransform, parent)
+    local shapes = GetBodyShapes(GetToolBody(self.owner))
     local shapeTransform = TransformCopy(self.shapeTransforms[shapeIndex])
 
+    if parent ~= 0 and parent then
+        DebugPrint(parent)
+    end
     -- Rotate around pivot
     local relativePivot = VecSub(shapeTransform.pos, self.shapeCenters[shapeIndex])
 
@@ -24,7 +29,7 @@ function baseWeap:KF_ApplyAnimation(shapeIndex, offsetTransform, parent)
     shapeTransform.pos = VecAdd(VecAdd(self.shapeCenters[shapeIndex], relativePivot), offsetTransform.pos)
     shapeTransform.rot = QuatRotateQuat(offsetTransform.rot, shapeTransform.rot)
 
-    SetShapeLocalTransform(GetBodyShapes(GetToolBody(self.owner))[shapeIndex], shapeTransform)
+    SetShapeLocalTransform(shapes[shapeIndex], shapeTransform)
 end
 
 function baseWeap:KF_Animate()

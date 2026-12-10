@@ -192,8 +192,6 @@ end
 -- Override these if you need to have custom VFX or SFX for a weapon
 --=========================================================================
 
-
-
 function baseWeap:muzzleFlash(transform, size, color)
 	color = color or Vec(1, 1, 1)
 
@@ -379,7 +377,7 @@ function baseWeap:tickPlayer_cl()
 		self.firedOnEmpty = false
 
 		if self.nextFire <= curTime and self.ammoLoaded == 0 and self:IsUseable() then
-			if not hasFlag(self.flags, FWPN_NOAUTORELOAD) then 
+			if not hasFlag(self.flags, FWPN_NOAUTORELOAD) then
 				self:Reload()
 				return
 			end
