@@ -57,7 +57,7 @@ function baseWeap:tickPlayer_cl()
 		self.inReload = false
     end
 
-	local empty_prim = (self.ammoLoaded == 0 or (self.ammoLoadedMax == WEAPON_NOCLIP and 0 == self.ammoTotal)) or self:SV_DontFireCond()
+	local empty_prim = (self.ammoLoaded == 0 or (self.ammoLoadedMax == WEAPON_NOCLIP and 0 == self.ammoTotal)) or self:CL_DontNetworkFireCond()
 	if not fireKeyDown or altfireKeyDown or empty_prim then
 		self.lastShotInHoldTime = 0.0
 
@@ -73,7 +73,7 @@ function baseWeap:tickPlayer_cl()
 
 	-- TO-DO: this probably breaks if FWPN_SV_CALLONCE_PRIM is true and you press both at once
 	-- TO-DO: REDO THIS. Incredibly unintuitive with secondaries that use main clip (when callonce secondary is off)
-	local empty_sec = not self:hasFunc("SecondaryFire") or (self.ammoAltLoadedMax ~= WEAPON_NOCLIP and self.ammoAltTotal == 0) or (self.ammoAltLoadedMax == WEAPON_NOCLIP and empty_prim) or self:SV_DontFireAltCond()
+	local empty_sec = not self:hasFunc("SecondaryFire") or (self.ammoAltLoadedMax ~= WEAPON_NOCLIP and self.ammoAltTotal == 0) or (self.ammoAltLoadedMax == WEAPON_NOCLIP and empty_prim) or self:CL_DontNetworkFireAltCond()
 	if self.isLocal and self.inSecondary == true then
 		-- enforce order
 		self:CL_SetPrimaryFiring(false)
@@ -248,6 +248,15 @@ function baseWeap:BaseHolster()
 
 	self.muzzleTrans = nil -- we set this every frame, just saves memory
 	self.eyeTrans  	 = nil -- ^^
+end
+
+function baseWeap:BasePlayerAdded(joinedGame)
+	if server and joinedGame then
+		SetToolEnabled(self.toolID, true, self.owner)
+		SetToolAmmo(self.toolID, 9999, self.owner) -- TO-DO: breaks gamemodes
+	end
+
+    self:PlayerAdded(joinedGame)
 end
 
 function baseWeap:ReloadStart(nextFire)

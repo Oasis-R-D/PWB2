@@ -124,6 +124,12 @@ GLOBAL_DT = 0
 -- MAIN
 #include "script/classes/baseEnt.lua"
 #include "script/classes/baseWeap/baseWeap.lua"
+#include "script/classes/baseWeap/bw_variables.lua"
+#include "script/classes/baseWeap/bw_init.lua"
+#include "script/classes/baseWeap/bw_interactions.lua"
+#include "script/classes/baseWeap/bw_main.lua"
+#include "script/classes/baseWeap/bw_model.lua"
+
 #include "script/classes/kfAnimations.lua"
 
 -- LOAD WEAPON PACK BASEWEAP CLASS EXTENSIONS (must be done after including baseWeap)
@@ -246,7 +252,7 @@ function server.update(dt)
       for weapon=1, GLOBAL_WEAPONS_AMNT do
          local wpnPlyr = baseWeap:new(GLOBAL_WEAPONS[weapon], p)
 		   GLOBAL_PLYR_WEAPONS[p][weapon] = wpnPlyr
-         wpnPlyr:PlayerAdded(true)
+         wpnPlyr:BasePlayerAdded(true)
       end
 	end
 
@@ -337,7 +343,7 @@ function client.update(dt)
       for weapon=1, GLOBAL_WEAPONS_AMNT do
          local wpnPlyr = baseWeap:new(GLOBAL_WEAPONS[weapon], p)
 		   GLOBAL_PLYR_WEAPONS[p][weapon] = wpnPlyr
-         wpnPlyr:PlayerAdded(true)
+         wpnPlyr:BasePlayerAdded(true)
       end
 	end
 

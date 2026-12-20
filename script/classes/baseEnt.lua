@@ -109,7 +109,7 @@ baseEnt.snds  = 0 -- Prechached SFX list, set on INIT
 -----------------------------------------------------------
 function baseEnt:createVariables()
     -- which player owns this instance
-	self.owner	     = 0
+	self.owner	     = -1
 
     -- Next time to run self:think() (GetTime() + X)
     self.nextThink   = 0
