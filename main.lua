@@ -261,9 +261,14 @@ function server.update(dt)
          wpns[i]:Update()
       end
    end
-
    for i=1, PWB_ADDONUPDSAMOUNT do
       _G[PWB_ADDONUPDS[i]]()
+   end
+end
+
+function server.postUpdate()
+   for _, ent in pairs(GLOBAL_SPAWNED_ENTITIES) do
+      ent:postUpdate()
    end
 end
 

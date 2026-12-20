@@ -406,7 +406,18 @@ function baseEnt:PHYS_RunFake()
 
         self.nextActiveCheck = GetTime() + 0.33
     end
+end
 
+function baseEnt:hasFunc(function_name)
+    return self[function_name] ~= baseEnt[function_name]
+end
+
+--=========================================================================
+-- Main entity ticking
+--=========================================================================
+
+-- Move body
+function baseEnt:postUpdate()
     if not self.body then return end
 
     -- check if the body is on client or server
@@ -418,14 +429,6 @@ function baseEnt:PHYS_RunFake()
         SetBodyTransform(self.body, Transform(self.origin, QuatEuler(self.angles[1], self.angles[2], self.angles[3])))
     end
 end
-
-function baseEnt:hasFunc(function_name)
-    return self[function_name] ~= baseEnt[function_name]
-end
-
---=========================================================================
--- Main entity ticking
---=========================================================================
 
 function baseEnt:Tick()
     -- Receive body from server
