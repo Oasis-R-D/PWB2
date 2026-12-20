@@ -47,14 +47,17 @@ function PrecacheSFX(self)
 		-- Check if it is a Teardown sound, else use weapon mod's sound
 		local prefix = ""
 
-		-- External pack
-		if not sounddata[5] then
-			prefix = 'RAW:' .. GetString(string.format('mods.available.%s.path', self.modID)) .. '/'
-		end
-
 		-- PWB2 base sounds
-		if string.sub(sounddata[1], 1, 5) == 'base/' then
+		if string.sub(sounddata[1], 1, 5) == 'PWB2/' then
+			-- Load from PWB2 base sounds
+			sounddata[1] = sounddata[1]:sub(6)
 			prefix = 'MOD/'
+		elseif string.sub(sounddata[1], 1, 5) == 'base/' then
+			-- Remove prefix to load from data/snd
+			sounddata[1] = sounddata[1]:sub(6)
+		else
+			-- Load from mod
+			prefix = 'RAW:' .. GetString(string.format('mods.available.%s.path', self.modID)) .. '/'
 		end
 
 		-- Distance defaults to 10 on SV + CL

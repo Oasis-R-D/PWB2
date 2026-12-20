@@ -139,6 +139,7 @@ function client.TENT_Update(cl_gravity)	-- True gravity on client
 							damp = 0 -- Stop
 							pTemp.active = false
 							pTemp.angles[1] = 0
+							pTemp.origin[2] = pTemp.origin[2] + 0.01
 						end
 					end
 

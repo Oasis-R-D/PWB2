@@ -72,7 +72,7 @@ function baseEnt:Create(obj, pos, ang, owner)
     setmetatable(instance, self)
     self.__index = self
 
-    instance:initVars()
+    instance:createVariables()
 
     instance.owner = owner
     instance.origin = VecCopy(pos)
@@ -102,12 +102,12 @@ baseEnt.snds  = 0 -- Prechached SFX list, set on INIT
 
 -----------------------------------------------------------
 -- Values that ALL weapons share/use
--- override initVars() to add variables
--- add 'baseEnt.initVars(self, owner)'
+-- override createVariables() to add variables
+-- add 'baseEnt.createVariables(self, owner)'
 -- at the beginning if overriding vars
 -- at the end otherwise if preferred
 -----------------------------------------------------------
-function baseEnt:initVars()
+function baseEnt:createVariables()
     -- which player owns this instance
 	self.owner	     = 0
 
@@ -234,14 +234,19 @@ function baseEnt:MDL_SET(XML, index, allowStatic, jointExisting, overrideTransfo
 end
 
 -- Sets the entities image sprite, doesn't override actual model
-function baseEnt:MDL_SET_SPRITE(Sprite)
+function baseEnt:MDL_SET_SPRITE(Sprite, external)
     if not client then
         if PWB_SETTING.debug then error("MDL_SET_SPRITE() on server! intentional?", 2) end
         return
     end
 
-    self.sprite = Sprite
-    self.drawnSPR = nil
+    if not external then
+        self.sprite = Sprite
+        self.drawnSPR = nil
+    else
+        self.drawnSPR = Sprite
+        self.sprite = true
+    end
 end
 
 --=========================================================================
@@ -459,22 +464,26 @@ function baseEnt:Tick()
     end
 end
 
+-- If case this is ever needed
+function baseEnt:Draw()
+end
+
 --=========================================================================
 -- Init funcs
 --=========================================================================
 
-function baseEnt:init_sv()
+function baseEnt:SV_init()
     PrecacheSFX(self)
 
     -- Delete the raw sounds now that they are uneeded
-	FREE(self.init_sv)
+	FREE(self.SV_init)
 	FREE(self.Sounds)
 end
 
-function baseEnt:init_cl()
+function baseEnt:CL_init()
 	PrecacheSFX(self)
 
     -- Delete the raw sounds now that they are uneeded
-    FREE(self.init_cl)
+    FREE(self.CL_init)
 	FREE(self.Sounds)
 end

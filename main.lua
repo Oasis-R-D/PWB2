@@ -15,7 +15,7 @@ Tools in PWB2 use LUA's "class" system in order to abstract away the complicated
 to make a mod using this base, you can either copy an existing weapon or start from scratch.
 
 to make a simple new weapon, define the class (MUST BE PREFIXED WITH 'C_'), static variables, SFX and then override
-common functions if/when needed (PrimaryAttack(), SecondaryAttack(), Reload(), initVars() etc).
+common functions if/when needed (PrimaryFire(), SecondaryFire(), Reload(), createVariables() etc).
 To hook the weapon into main, just include it's file, main.lua finds the weapon's class by itself.
 
 Tool HUD order in relation to other tools in this weapon pack is set using the classes
@@ -123,7 +123,7 @@ GLOBAL_DT = 0
 
 -- MAIN
 #include "script/classes/baseEnt.lua"
-#include "script/classes/baseWeap.lua"
+#include "script/classes/baseWeap/baseWeap.lua"
 #include "script/classes/kfAnimations.lua"
 
 -- LOAD WEAPON PACK BASEWEAP CLASS EXTENSIONS (must be done after including baseWeap)
@@ -158,7 +158,7 @@ GLOBAL_SPAWNED_ENTITIES = {}
 local function RemovePlayer(p)
 	local wpns = GLOBAL_PLYR_WEAPONS[p]
 	for j=1, GLOBAL_WEAPONS_AMNT do
-		wpns[j]:Destroy(true)
+		wpns[j]:PlayerRemoved(true)
 	end
 
 	FREE(GLOBAL_PLYR_WEAPONS[p])
@@ -175,8 +175,8 @@ local function CheckDeathReset()
 
 		local wpns = GLOBAL_PLYR_WEAPONS[p]
 		for j=1, GLOBAL_WEAPONS_AMNT do
-         wpns[j]:Destroy(false)
-			wpns[j]:initVars(p)
+         wpns[j]:PlayerRemoved(false)
+			wpns[j]:createVariables(p)
 		end
    end
 end
@@ -184,11 +184,11 @@ end
 -- Sets up weapon classes, pickup amounts, precaches SFX
 function server.init()
    for weapon=1, GLOBAL_WEAPONS_AMNT do
-      baseWeap.init_sv(GLOBAL_WEAPONS[weapon], weapon)
+      baseWeap.SV_init(GLOBAL_WEAPONS[weapon], weapon)
    end
 
    for entity=1, GLOBAL_ENTITIES_AMNT do
-      baseEnt.init_sv(GLOBAL_ENTITIES[entity])
+      baseEnt.SV_init(GLOBAL_ENTITIES[entity])
    end
 end
 
@@ -246,7 +246,7 @@ function server.update(dt)
       for weapon=1, GLOBAL_WEAPONS_AMNT do
          local wpnPlyr = baseWeap:new(GLOBAL_WEAPONS[weapon], p)
 		   GLOBAL_PLYR_WEAPONS[p][weapon] = wpnPlyr
-         wpnPlyr:init_player()
+         wpnPlyr:PlayerAdded(true)
       end
 	end
 
@@ -266,11 +266,11 @@ function client.init()
    client.settingsInit()
 
    for weapon=1, GLOBAL_WEAPONS_AMNT do
-      baseWeap.init_cl(GLOBAL_WEAPONS[weapon], weapon)
+      baseWeap.CL_init(GLOBAL_WEAPONS[weapon], weapon)
    end
 
    for entity=1, GLOBAL_ENTITIES_AMNT do
-      baseEnt.init_cl(GLOBAL_ENTITIES[entity])
+      baseEnt.CL_init(GLOBAL_ENTITIES[entity])
    end
 end
 
@@ -337,7 +337,7 @@ function client.update(dt)
       for weapon=1, GLOBAL_WEAPONS_AMNT do
          local wpnPlyr = baseWeap:new(GLOBAL_WEAPONS[weapon], p)
 		   GLOBAL_PLYR_WEAPONS[p][weapon] = wpnPlyr
-         wpnPlyr:init_player()
+         wpnPlyr:PlayerAdded(true)
       end
 	end
 
@@ -378,8 +378,12 @@ function client.draw()
 
    for i=1, GLOBAL_WEAPONS_AMNT do
       if not wpns[i].holstered then
-         wpns[i]:DrawHUD()
-         break
+         wpns[i]:Draw()
+         break -- only 1 weapon can have HUD on at once
       end
+   end
+
+   for _, ent in pairs(GLOBAL_SPAWNED_ENTITIES) do
+      ent:Draw()
    end
 end

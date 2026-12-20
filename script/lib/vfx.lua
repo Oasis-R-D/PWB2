@@ -21,7 +21,7 @@ function client.VFX_DynLight(p, intensity, life, color, pos, attachment)
 	-- retreives the f value where Lerp(1-f^GLOBAL_DT) will reach 0.00001 after time t
 	life = 0.00001 ^ (1.0 / life)
 
-    table.insert(dynLights, {p, intensity, life, color, pos, attachment})
+    table.insert(dynLights, {p, intensity, life, color, VecCopy(pos), attachment})
 end
 
 function client.VFX_DynLightDraw()
@@ -43,8 +43,8 @@ function client.VFX_DynLightDraw()
 		PointLight(
 			usePos,
 			light[4][1],
-			light[4][2], 
-			light[4][3], 
+			light[4][2],
+			light[4][3],
 			light[2]
 		)
 

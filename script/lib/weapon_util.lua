@@ -26,6 +26,14 @@ function PlayFireSound(snd, pos, vol, modulation)
 	PlaySound(snd, pos, vol, true, 1+GetRandomFloat(-modulation, modulation))
 end
 
+function GetDirectionalVectors(transform)
+	local forward = TransformToParentVec(transform, Vec( 0, 0,-1 ))
+	local right   = TransformToParentVec(transform, Vec( 1, 0, 0 ))
+	local up 	  = TransformToParentVec(transform, Vec( 0, 1, 0 ))
+
+	return forward, right, up
+end
+
 ----------------------------------------------------------------------------------------------
 -- Weapon UTILs
 ----------------------------------------------------------------------------------------------

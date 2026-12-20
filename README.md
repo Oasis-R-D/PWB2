@@ -53,7 +53,7 @@ Folder names are hardcoded to properly load the files, only name it differently 
 
 now that the mod is structured, you can declare tool, entity and other needed Lua files to the base by using PWB2_Definitions.lua. Documentation on adding files to PWB2_Definitions.lua can be found inside the file.
 
-To make a simple new tool, define the class (MUST BE PREFIXED WITH 'C_'), static variables, SFX and then override common functions if/when needed (PrimaryAttack(), SecondaryAttack(), Reload(), initVars() etc). Complete file of tool functions can be found in script/classes/baseWeap.lua. Demonstrations on tool design can be seen in currently released packs.
+To make a simple new tool, define the class (MUST BE PREFIXED WITH 'C_'), static variables, SFX and then override common functions if/when needed (PrimaryFire(), SecondaryFire(), Reload(), createVariables() etc). Complete file of tool functions can be found in script/classes/baseWeap.lua. Demonstrations on tool design can be seen in currently released packs.
 
 Tool HUD order in relation to other tools in your weapon pack is set using the classes
 toolPos value or the load order if toolPos is not found.

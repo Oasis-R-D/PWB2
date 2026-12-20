@@ -22,6 +22,10 @@ function LoadSoundExternal(modID, path, nominalDistance)
     return LoadSound('RAW:' .. GetString(string.format('mods.available.%s.path', modID)) .. '/' .. path, nominalDistance)
 end
 
+function LoadPathExternal(modID, path)
+    return 'RAW:' .. GetString(string.format('mods.available.%s.path', modID)) .. '/' .. path
+end
+
 function LoadSpriteExternal(modID, path)
     return LoadSprite('RAW:' .. GetString(string.format('mods.available.%s.path', modID)) .. '/' .. path)
 end
