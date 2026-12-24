@@ -17,8 +17,11 @@ end
 
 function baseWeap:MDL_DefineSprings()
 	return {
---  	      INDEX	      frequency	dampening response
-		{"name/[num]/nil",    0,       10,        }
+--  	           offset	frequency dampening response
+		{
+			pos = {Vec(), 		0,        10,	   0},
+		 	rot = {Quat(), 		0, 		  10,	   0}
+		}
 	}
 end
 

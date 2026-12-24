@@ -147,6 +147,7 @@ function tickToolAnimator(toolAnimator, defaultPoseTransform, playerId, swingamn
         poseTimeCondition = math.min(0.3, poseTimeCondition)
     end
     local useAltPose = false
+
     if toolAnimator.timeSinceFire > poseTimeCondition then
         toolAnimator.timeSinceFire = 10000
 

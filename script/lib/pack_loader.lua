@@ -58,6 +58,9 @@ function initPWB2Mod(modID)
     local ok_defs, definitions = pcall(GetModDefinitions)
     if not ok_defs then return end
 
+    local ok_options, options = pcall(GetModOptions)
+    if ok_options then loadPWB2Settings(options) return end
+
     FREE(GetModDefinitions) -- free it for next mod
 
     -- go through the addons files and load weapons, entities and utils
@@ -91,6 +94,29 @@ function initPWB2Mods()
     for i=1, #modIDs do
         initPWB2Mod(modIDs[i])
     end
+
+    local PWB2_SETTINGS = {
+        packname = "PWB2 Base",
+        options = {
+            {
+                title = "Shell Ejection",
+                input = PrepareCarouselInput({"ON","OFF"}, 1),
+                registry = "shelleject",
+            },
+            {
+                title = "Shell Lifetime",
+                input = PrepareSlider(0, 30, 0.5, 2.5),
+                registry = "shelllife",
+            },
+            {
+                title = "Dynamic Lights",
+                input = PrepareCarouselInput({"ON","OFF"}, 1),
+                registry = "dynlights",
+            },
+        }
+    }
+
+    table.insert(PWB_ADDONSETTINGS, 1, PWB2_SETTINGS)
 end
 
 function initBaseWeapExtensions()
@@ -103,6 +129,10 @@ function initBaseWeapExtensions()
     end
 
     FREE(PWB_BASEWEAPEXTENSIONS)
+end
+
+function loadPWB2Settings(options)
+    table.insert(PWB_ADDONSETTINGS, options)
 end
 
 function loadPWB2DefinitionsGroup(path, modID, group, group_type)

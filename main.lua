@@ -89,6 +89,8 @@ PWB_ADDONTICKSAMOUNT = 0
 PWB_ADDONUPDS = {}
 PWB_ADDONUPDSAMOUNT = 0
 
+PWB_ADDONSETTINGS = {}
+
 -- LIBRARYS
 #include "script/lib/backend/pwbtoolanimation.lua"
 #include "script/lib/backend/base_util.lua"
@@ -99,6 +101,9 @@ PWB_ADDONUPDSAMOUNT = 0
 #include "script/lib/pack_loader.lua"
 
 #include "script/include/player.lua"
+
+-- UI
+#include "script/lib/backend/menu.lua"
 
 -- ACQUIRE MOD WEAPONS
 initPWB2Mods()
@@ -135,8 +140,7 @@ GLOBAL_DT = 0
 -- LOAD WEAPON PACK BASEWEAP CLASS EXTENSIONS (must be done after including baseWeap)
 initBaseWeapExtensions()
 
--- UI
-#include "script/lib/backend/menu.lua"
+
 
 ----------------------------------------------------------------------------------------------
 -- MAIN GLOBALS

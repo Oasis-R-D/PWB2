@@ -203,7 +203,7 @@ function baseWeap:BaseDeploy(curTime)
 
 	self.holstered 	  = false
 
-	if client then
+	if client then DebugPrint(self.toolID .. " deploy")
 		-- Reset old recoil and do some movement
 		self.recoilPos = Vec()
 
@@ -227,7 +227,7 @@ function baseWeap:BaseHolster()
 	self.holstered = true
 	self:Holster()
 
-	if client then
+	if client then DebugPrint(self.toolID .. " holster")
 		-- Cancel reloads
 		self.inReload = false
 	end
