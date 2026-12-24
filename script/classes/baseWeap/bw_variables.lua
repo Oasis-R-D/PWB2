@@ -16,7 +16,7 @@ baseWeap.model	   = "mdl.xml"  -- XML model file, from "MOD/models/xml/"
 baseWeap.casingOrg = Vec(0,0,0) -- Where casings are ejected (if needed)
 
 baseWeap.toolID   = "basetool"		 -- Lowercase and no spaces (KEEP UNIQUE)
-baseWeap.toolName = "PWB2 Base Tool" -- shown in killfeed
+baseWeap.toolName = "PWB2 Base Tool" -- Shown in killfeed and hud
 baseWeap.toolSlot = 0
 baseWeap.toolPos  = -1 				 -- placement in the hud column
 

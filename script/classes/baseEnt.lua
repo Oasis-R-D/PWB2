@@ -418,6 +418,7 @@ end
 
 -- Move body
 function baseEnt:postUpdate()
+    if not hasFlag(self.flags, FENT_FAKEPHYSICS) then return end
     if not self.body then return end
 
     -- check if the body is on client or server

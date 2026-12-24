@@ -272,6 +272,12 @@ function server.postUpdate()
    end
 end
 
+function client.postUpdate()
+   for _, ent in pairs(GLOBAL_SPAWNED_ENTITIES) do
+      ent:postUpdate()
+   end
+end
+
 -- Sets up weapon classes, precaches SFX and haptics
 function client.init()
    client.settingsInit()

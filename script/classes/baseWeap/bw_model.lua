@@ -15,6 +15,13 @@ function baseWeap:MDL_CallAnimator()
 	tickToolAnimator(client.PWB_ANIMATOR[self.owner], nil, self.owner)
 end
 
+function baseWeap:MDL_DefineSprings()
+	return {
+--  	      INDEX	      frequency	dampening response
+		{"name/[num]/nil",    0,       10,        }
+	}
+end
+
 -- MODEL_PUNCHPOS: Positional recoil of the weapon model
 function baseWeap:MDL_PunchPos(punchPos)
 	self.recoilPos = VecAdd(self.recoilPos, punchPos)
