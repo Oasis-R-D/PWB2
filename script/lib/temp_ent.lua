@@ -61,7 +61,7 @@ end
 ---@param model string Path to shell's XML ("MOD/models/xml/shell/x.xml")
 ---@param casingtype number Which shell impact sounds to play (values in bit_ops.lua)
 function client.TENT_EjectShell(p, org, dir, model, casingtype)
-	if PWB_SETTING.shelleject == false then return end
+	if getSetting('shelleject') ~= 1.0 then return end
 
 	local transform = GetBodyTransform(GetToolBody(p))
 
@@ -77,7 +77,7 @@ function client.TENT_EjectShell(p, org, dir, model, casingtype)
 
 	local x, y, z = GetQuatEuler(transform.rot)
 
-	R_TempModel(eject_origin, eject_vel, Vec(x, y, z), 2.5, model, casingtype)
+	R_TempModel(eject_origin, eject_vel, Vec(x, y, z), getSetting('shelllife'), model, casingtype)
 
 	-- Don't let there be too many tempents
 	if #pTempEnts > client.MAX_TEMPENTS then

@@ -3,6 +3,10 @@
 MenuAlpha = 0
 MenuActive = false
 
+function getSetting(registry)
+	return GetFloat("savegame.mod.pwb." .. registry)
+end
+
 local function settingUPD(key, value)
     SetBool("savegame.mod.pwb." .. key, value)
     PWB_SETTING[key] = value

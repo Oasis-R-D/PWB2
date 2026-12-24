@@ -14,7 +14,7 @@ local dynLights = {}
 ---@param pos TVec Where the light should stay (if no attachment is found)
 ---@param attachment string Where the light should attach to the player weapon
 function client.VFX_DynLight(p, intensity, life, color, pos, attachment)
-    if PWB_SETTING.dynlights == false then return end
+    if getSetting('dynlights') ~= 1.0 then return end
 
     attachment = attachment or false
 
