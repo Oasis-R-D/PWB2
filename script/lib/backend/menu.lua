@@ -553,6 +553,7 @@ function uiMainCategories()
     local tile_height = 108
 
 	local cat_Len = #PWB_ADDONSETTINGS
+	local total_height = (gap + tile_height) * cat_Len
     for i = 1, cat_Len do
         local option = PWB_ADDONSETTINGS[i]
         UiPush()

@@ -59,9 +59,12 @@ function initPWB2Mod(modID)
     if not ok_defs then return end
 
     local ok_options, options = pcall(GetModOptions)
-    if ok_options then loadPWB2Settings(options) return end
+    if ok_options then loadPWB2Settings(options) end
 
     FREE(GetModDefinitions) -- free it for next mod
+
+    FREE(GetModOptions) -- free it for next mod (doesn't actually work)
+    GetModOptions = function() return nil end
 
     -- go through the addons files and load weapons, entities and utils
     loadPWB2DefinitionsGroup(mod_root .. "/script/",      modID, definitions.util,     TYPE_NONE)
@@ -132,7 +135,9 @@ function initBaseWeapExtensions()
 end
 
 function loadPWB2Settings(options)
-    table.insert(PWB_ADDONSETTINGS, options)
+    if options then
+        table.insert(PWB_ADDONSETTINGS, options)
+    end
 end
 
 function loadPWB2DefinitionsGroup(path, modID, group, group_type)
